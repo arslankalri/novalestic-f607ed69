@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useShop } from "../context/ShopContext";
-import { ArrowLeft, MessageCircle, Info, ShoppingBag } from "lucide-react";
+import { ArrowLeft, MessageCircle, Info, ShoppingBag, Heart } from "lucide-react";
 import { CollectionError } from "./CollectionState";
 
 
@@ -9,7 +9,17 @@ interface ProductDetailViewProps {
 }
 
 export const ProductDetailView: React.FC<ProductDetailViewProps> = ({ productId }) => {
-  const { products, productsStatus, navigateTo, addToCart, formatPrice, settings } = useShop();
+  const {
+    products,
+    productsStatus,
+    navigateTo,
+    addToCart,
+    formatPrice,
+    settings,
+    isWishlisted,
+    toggleWishlist,
+    trackEvent,
+  } = useShop();
   const WHATSAPP_NUMBER = settings.whatsapp_number;
 
   const product = productId ? products.find((p) => p.id === productId) : undefined;
@@ -25,6 +35,11 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({ productId 
     setSelectedRingSize("Size 14 (Standard)");
     setQuantity(1);
   }, [productId, product?.availableMetals, product?.metal]);
+
+  const productFound = !!product;
+  useEffect(() => {
+    if (productFound) trackEvent(productId, "view");
+  }, [productId, productFound, trackEvent]);
 
   if (!product) {
     const loading = productsStatus === "loading" && !!productId;
@@ -271,6 +286,18 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({ productId 
                     : "Add to Enquiry List"
                   : "Currently Unavailable"}
               </button>
+              <button
+                type="button"
+                onClick={() => toggleWishlist(product)}
+                aria-pressed={isWishlisted(product.id)}
+                className="w-full rounded-full border border-foreground/15 py-3.5 text-sm font-medium text-foreground hover:bg-secondary transition-colors flex items-center justify-center gap-2"
+              >
+                <Heart
+                  className={`w-4 h-4 ${isWishlisted(product.id) ? "fill-destructive text-destructive" : ""}`}
+                  aria-hidden="true"
+                />
+                {isWishlisted(product.id) ? "Saved" : "Save this piece"}
+              </button>
               <a
                 href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
                   [
@@ -285,6 +312,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({ productId 
                 )}`}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => trackEvent(product.id, "whatsapp")}
                 className="w-full rounded-full bg-emerald hover:bg-emerald-hover text-emerald-foreground py-4 text-sm font-medium transition-colors flex items-center justify-center gap-2"
               >
                 <MessageCircle className="w-4 h-4" aria-hidden="true" /> Enquire on WhatsApp
