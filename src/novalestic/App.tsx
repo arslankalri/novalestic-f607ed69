@@ -8,6 +8,7 @@ import { CartView } from "./components/CartView";
 import { ContactView } from "./components/ContactView";
 import { PolicyView } from "./components/PolicyView";
 import { NotificationToast } from "./components/NotificationToast";
+import { WhatsAppFloat } from "./components/WhatsAppFloat";
 
 const AppContent: React.FC = () => {
   const { currentView, selectedProductId } = useShop();
