@@ -9,6 +9,7 @@ import { ContactView } from "./components/ContactView";
 import { PolicyView } from "./components/PolicyView";
 import { NotificationToast } from "./components/NotificationToast";
 import { WhatsAppFloat } from "./components/WhatsAppFloat";
+import { HomeView } from "./components/HomeView";
 import { SavedView } from "./components/SavedView";
 import { GuestDialog } from "./components/GuestDialog";
 
@@ -17,8 +18,9 @@ const AppContent: React.FC = () => {
 
   const renderCurrentView = () => {
     switch (currentView) {
-      case "shop":
       case "home":
+        return <HomeView />;
+      case "shop":
         return <CatalogView category="all" />;
       case "rings":
         return <CatalogView category="rings" />;
@@ -45,7 +47,7 @@ const AppContent: React.FC = () => {
       case "terms":
         return <PolicyView kind="terms" />;
       default:
-        return <CatalogView category="all" />;
+        return <HomeView />;
     }
   };
 
