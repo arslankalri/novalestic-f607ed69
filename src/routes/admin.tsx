@@ -4,6 +4,8 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { NovalesticLogo } from "@/novalestic/components/NovalesticLogo";
+import { AdminDashboard } from "@/novalestic/admin/AdminDashboard";
+import { Toaster } from "@/components/ui/sonner";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -62,6 +64,14 @@ function AdminPage() {
     await supabase.auth.signOut();
     setStatus("signed-out");
   };
+
+  if (status === "admin")
+    return (
+      <>
+        <AdminDashboard email={user?.email ?? ""} onSignOut={signOut} />
+        <Toaster />
+      </>
+    );
 
   return (
     <main className="min-h-screen bg-background flex items-center justify-center px-4 py-16">
