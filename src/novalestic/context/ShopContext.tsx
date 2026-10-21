@@ -6,6 +6,18 @@ import {
   DEFAULT_SETTINGS,
   type SiteSettings,
 } from "../data/publishedProducts";
+import {
+  getVisitorId,
+  readGuestProfile,
+  writeGuestProfile,
+  readWishlist,
+  writeWishlist,
+  saveGuest,
+  loadGuest,
+  trackProductEvent,
+  type GuestProfile,
+  type ProductEventType,
+} from "../data/guest";
 
 export type ProductsStatus = "loading" | "ready" | "error";
 
@@ -38,6 +50,15 @@ interface ShopContextType {
   cartCount: number;
   toastMessage: string | null;
   showToast: (msg: string) => void;
+  guest: GuestProfile | null;
+  loginAsGuest: (profile: GuestProfile) => void;
+  logoutGuest: () => void;
+  guestDialogOpen: boolean;
+  setGuestDialogOpen: (open: boolean) => void;
+  wishlist: string[];
+  isWishlisted: (productId: string) => boolean;
+  toggleWishlist: (product: Product) => void;
+  trackEvent: (productId: string, type: ProductEventType) => void;
 }
 
 const ShopContext = createContext<ShopContextType | undefined>(undefined);
@@ -129,6 +150,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
         "necklaces",
         "bangles-bracelets",
         "cart",
+        "saved",
         "contact",
         "privacy",
         "shipping",
@@ -168,6 +190,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
       "bangles-bracelets",
       "product-detail",
       "cart",
+      "saved",
       "contact",
       "privacy",
       "shipping",
@@ -237,6 +260,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
         { product, quantity: Math.min(99, Math.max(1, quantity)), selectedMetal, ringSize: size },
       ];
     });
+    trackEvent(product.id, "cart");
     showToast(`“${product.title}” added to cart.`);
   };
 
