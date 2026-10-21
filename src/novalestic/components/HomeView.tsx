@@ -34,7 +34,7 @@ export const HomeView: React.FC = () => {
             height={1104}
             className="h-[78vh] min-h-[520px] w-full object-cover object-[70%_center]"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/70 to-transparent sm:via-background/40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/85 to-background/10 sm:bg-gradient-to-r sm:from-background/95 sm:via-background/40 sm:to-transparent" />
           <div className="absolute inset-0 flex items-end sm:items-center">
             <div className="shell w-full pb-12 sm:pb-0">
               <div className="max-w-xl">
