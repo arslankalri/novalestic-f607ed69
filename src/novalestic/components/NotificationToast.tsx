@@ -9,7 +9,7 @@ export const NotificationToast: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-6 inset-x-0 z-50 flex justify-center px-4 pointer-events-none"
+      className="fixed bottom-24 inset-x-0 z-50 flex justify-center px-4 pointer-events-none sm:bottom-6"
     >
       {toastMessage && (
         <div className="flex items-center gap-3 rounded-full bg-primary/95 text-primary-foreground backdrop-blur-xl px-5 py-3 shadow-lift animate-in fade-in slide-in-from-bottom-4 duration-300">
