@@ -16,3 +16,4 @@
 - Do not recreate the old admin schema or Google-login flow as part of routine changes. The user plans to build the admin/backend in Laravel and choose the authentication integration separately.
 
 - Admin access: `/admin` is client-only, signs in with Google via Lovable Cloud, and checks the `admin` role through `has_role`; roles live only in `user_roles`, granted to the owner email by a signup trigger. Why: keeps privileges server-verified and out of user-editable data.
+- Catalogue and shop contact details live in Lovable Cloud (`products`, single-row `site_settings`) and are edited from `/admin`; the storefront reads them through `src/novalestic/data/publishedProducts.ts`. Product photos are in a private bucket served via long-lived signed URLs because public buckets are blocked.
