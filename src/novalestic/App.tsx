@@ -9,6 +9,8 @@ import { ContactView } from "./components/ContactView";
 import { PolicyView } from "./components/PolicyView";
 import { NotificationToast } from "./components/NotificationToast";
 import { WhatsAppFloat } from "./components/WhatsAppFloat";
+import { SavedView } from "./components/SavedView";
+import { GuestDialog } from "./components/GuestDialog";
 
 const AppContent: React.FC = () => {
   const { currentView, selectedProductId } = useShop();
@@ -30,6 +32,8 @@ const AppContent: React.FC = () => {
         return <ProductDetailView productId={selectedProductId ?? ""} />;
       case "cart":
         return <CartView />;
+      case "saved":
+        return <SavedView />;
       case "contact":
         return <ContactView />;
       case "privacy":
@@ -52,6 +56,7 @@ const AppContent: React.FC = () => {
       <Footer />
       <NotificationToast />
       <WhatsAppFloat />
+      <GuestDialog />
     </div>
   );
 };
