@@ -51,6 +51,7 @@ const AppContent: React.FC = () => {
       <div className="flex-grow">{renderCurrentView()}</div>
       <Footer />
       <NotificationToast />
+      <WhatsAppFloat />
     </div>
   );
 };
