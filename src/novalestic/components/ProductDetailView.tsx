@@ -3,14 +3,14 @@ import { useShop } from "../context/ShopContext";
 import { ArrowLeft, MessageCircle, Info, ShoppingBag } from "lucide-react";
 import { CollectionError } from "./CollectionState";
 
-const WHATSAPP_NUMBER = "923019653550";
 
 interface ProductDetailViewProps {
   productId: string;
 }
 
 export const ProductDetailView: React.FC<ProductDetailViewProps> = ({ productId }) => {
-  const { products, productsStatus, navigateTo, addToCart, formatPrice } = useShop();
+  const { products, productsStatus, navigateTo, addToCart, formatPrice, settings } = useShop();
+  const WHATSAPP_NUMBER = settings.whatsapp_number;
 
   const product = productId ? products.find((p) => p.id === productId) : undefined;
 
