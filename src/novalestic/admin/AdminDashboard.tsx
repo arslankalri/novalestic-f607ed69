@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { ImagePlus, Pencil, Plus, Trash2, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AnalyticsPanel } from "./AnalyticsPanel";
 import { DEFAULT_SETTINGS, type ProductRow, type SiteSettings } from "../data/publishedProducts";
 
 const CATEGORIES = [
@@ -42,7 +43,7 @@ const emptyDraft = (): Draft => ({
 });
 
 export function AdminDashboard({ email, onSignOut }: { email: string; onSignOut: () => void }) {
-  const [tab, setTab] = useState<"products" | "settings">("products");
+  const [tab, setTab] = useState<"products" | "analytics" | "settings">("products");
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card">
@@ -59,7 +60,7 @@ export function AdminDashboard({ email, onSignOut }: { email: string; onSignOut:
           </div>
         </div>
         <nav className="max-w-5xl mx-auto px-4 flex gap-6">
-          {(["products", "settings"] as const).map((t) => (
+          {(["products", "analytics", "settings"] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -67,13 +68,13 @@ export function AdminDashboard({ email, onSignOut }: { email: string; onSignOut:
                 tab === t ? "border-primary text-foreground font-medium" : "border-transparent text-muted-foreground"
               }`}
             >
-              {t === "products" ? "Products" : "Shop details"}
+              {t === "products" ? "Products" : t === "analytics" ? "Analytics" : "Shop details"}
             </button>
           ))}
         </nav>
       </header>
       <main className="max-w-5xl mx-auto px-4 py-8">
-        {tab === "products" ? <ProductsManager /> : <SettingsManager />}
+        {tab === "products" ? <ProductsManager /> : tab === "analytics" ? <AnalyticsPanel /> : <SettingsManager />}
       </main>
     </div>
   );
