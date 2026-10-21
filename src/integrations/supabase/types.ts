@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      guests: {
+        Row: {
+          cart: Json
+          display_name: string
+          first_seen: string
+          guest_id: string
+          last_seen: string
+          phone: string
+          wishlist: string[]
+        }
+        Insert: {
+          cart?: Json
+          display_name?: string
+          first_seen?: string
+          guest_id: string
+          last_seen?: string
+          phone?: string
+          wishlist?: string[]
+        }
+        Update: {
+          cart?: Json
+          display_name?: string
+          first_seen?: string
+          guest_id?: string
+          last_seen?: string
+          phone?: string
+          wishlist?: string[]
+        }
+        Relationships: []
+      }
+      product_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          guest_id: string
+          id: string
+          product_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_type: string
+          guest_id: string
+          id?: string
+          product_id: string
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          guest_id?: string
+          id?: string
+          product_id?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           available_metals: string[]
@@ -142,6 +196,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      guest_load: {
+        Args: { _guest_id: string }
+        Returns: {
+          cart: Json
+          display_name: string
+          phone: string
+          wishlist: string[]
+        }[]
+      }
+      guest_save: {
+        Args: {
+          _cart: Json
+          _guest_id: string
+          _name: string
+          _phone: string
+          _wishlist: string[]
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
