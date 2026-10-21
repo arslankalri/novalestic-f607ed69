@@ -15,6 +15,13 @@
       "when": 1792555867703,
       "tag": "0001_products_and_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792557536216,
+      "tag": "0002_guests_and_product_events",
+      "breakpoints": true
     }
   ]
 }

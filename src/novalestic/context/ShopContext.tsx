@@ -6,6 +6,18 @@ import {
   DEFAULT_SETTINGS,
   type SiteSettings,
 } from "../data/publishedProducts";
+import {
+  getVisitorId,
+  readGuestProfile,
+  writeGuestProfile,
+  readWishlist,
+  writeWishlist,
+  saveGuest,
+  loadGuest,
+  trackProductEvent,
+  type GuestProfile,
+  type ProductEventType,
+} from "../data/guest";
 
 export type ProductsStatus = "loading" | "ready" | "error";
 
@@ -38,6 +50,15 @@ interface ShopContextType {
   cartCount: number;
   toastMessage: string | null;
   showToast: (msg: string) => void;
+  guest: GuestProfile | null;
+  loginAsGuest: (profile: GuestProfile) => void;
+  logoutGuest: () => void;
+  guestDialogOpen: boolean;
+  setGuestDialogOpen: (open: boolean) => void;
+  wishlist: string[];
+  isWishlisted: (productId: string) => boolean;
+  toggleWishlist: (product: Product) => void;
+  trackEvent: (productId: string, type: ProductEventType) => void;
 }
 
 const ShopContext = createContext<ShopContextType | undefined>(undefined);
@@ -129,6 +150,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
         "necklaces",
         "bangles-bracelets",
         "cart",
+        "saved",
         "contact",
         "privacy",
         "shipping",
@@ -168,6 +190,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
       "bangles-bracelets",
       "product-detail",
       "cart",
+      "saved",
       "contact",
       "privacy",
       "shipping",
@@ -237,6 +260,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
         { product, quantity: Math.min(99, Math.max(1, quantity)), selectedMetal, ringSize: size },
       ];
     });
+    trackEvent(product.id, "cart");
     showToast(`“${product.title}” added to cart.`);
   };
 
@@ -279,6 +303,81 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const cartTotal = cart.reduce((sum, item) => sum + item.product.pricePKR * item.quantity, 0);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
+  // ---- Guest identity, wishlist and product analytics ----
+  const [visitorId, setVisitorId] = useState<string | null>(null);
+  const [guest, setGuest] = useState<GuestProfile | null>(null);
+  const [wishlist, setWishlist] = useState<string[]>([]);
+  const [guestDialogOpen, setGuestDialogOpen] = useState(false);
+  const [guestLoaded, setGuestLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const id = getVisitorId();
+      setVisitorId(id);
+      setWishlist(readWishlist());
+      const profile = readGuestProfile();
+      setGuest(profile);
+      if (profile) {
+        loadGuest(id)
+          .then((row) => {
+            if (row?.wishlist?.length) {
+              setWishlist((prev) => Array.from(new Set([...prev, ...row.wishlist])));
+            }
+          })
+          .finally(() => setGuestLoaded(true));
+      } else setGuestLoaded(true);
+    } catch {
+      setGuestLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!guestLoaded) return;
+    try {
+      writeWishlist(wishlist);
+    } catch {
+      /* ignore */
+    }
+  }, [wishlist, guestLoaded]);
+
+  // Sync the signed-in guest's cart and wishlist to the shop's records.
+  useEffect(() => {
+    if (!guestLoaded || !guest || !visitorId) return;
+    const t = window.setTimeout(() => void saveGuest(visitorId, guest, cart, wishlist), 800);
+    return () => window.clearTimeout(t);
+  }, [cart, wishlist, guest, visitorId, guestLoaded]);
+
+  const trackEvent = useCallback(
+    (productId: string, type: ProductEventType) => {
+      if (visitorId) trackProductEvent(visitorId, productId, type);
+    },
+    [visitorId],
+  );
+
+  const loginAsGuest = (profile: GuestProfile) => {
+    writeGuestProfile(profile);
+    setGuest(profile);
+    setGuestDialogOpen(false);
+    showToast(`Welcome, ${profile.name}. Your saved pieces will be remembered.`);
+  };
+  const logoutGuest = () => {
+    writeGuestProfile(null);
+    setGuest(null);
+    showToast("Signed out of guest profile.");
+  };
+
+  const isWishlisted = (productId: string) => wishlist.includes(productId);
+  const toggleWishlist = (product: Product) => {
+    if (!guest) {
+      setGuestDialogOpen(true);
+      return;
+    }
+    const saved = wishlist.includes(product.id);
+    setWishlist((prev) => (saved ? prev.filter((id) => id !== product.id) : [...prev, product.id]));
+    if (!saved) trackEvent(product.id, "wishlist");
+    showToast(saved ? "Removed from saved pieces." : `“${product.title}” saved.`);
+  };
+
   return (
     <ShopContext.Provider
       value={{
@@ -300,6 +399,15 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
         cartCount,
         toastMessage,
         showToast,
+        guest,
+        loginAsGuest,
+        logoutGuest,
+        guestDialogOpen,
+        setGuestDialogOpen,
+        wishlist,
+        isWishlisted,
+        toggleWishlist,
+        trackEvent,
       }}
     >
       {children}

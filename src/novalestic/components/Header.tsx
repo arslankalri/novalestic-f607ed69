@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useShop } from "../context/ShopContext";
 import { NovalesticLogo } from "./NovalesticLogo";
-import { ShoppingBag, Menu, X } from "lucide-react";
+import { ShoppingBag, Menu, X, Heart, UserRound } from "lucide-react";
 
 export const Header: React.FC = () => {
-  const { currentView, navigateTo, cartCount, settings } = useShop();
+  const { currentView, navigateTo, cartCount, settings, wishlist, guest, setGuestDialogOpen } =
+    useShop();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -97,6 +98,31 @@ export const Header: React.FC = () => {
           <span className="hidden sm:inline-flex rounded-full border border-border px-3 py-1 text-[11px] font-medium tracking-wider text-muted-foreground">
             PKR (₨)
           </span>
+
+          <button
+            onClick={() => (guest ? handleNavigate("saved") : setGuestDialogOpen(true))}
+            aria-label={guest ? `Guest profile: ${guest.name}` : "Continue as guest"}
+            className="hidden sm:flex items-center gap-1.5 rounded-full p-2.5 text-sm text-foreground hover:bg-secondary transition-colors"
+          >
+            <UserRound className="w-5 h-5" aria-hidden="true" />
+            <span className="max-w-24 truncate">{guest ? guest.name : "Guest"}</span>
+          </button>
+          <button
+            onClick={() => handleNavigate("saved")}
+            aria-label={`Saved pieces, ${wishlist.length}`}
+            aria-current={currentView === "saved" ? "page" : undefined}
+            className="relative flex items-center rounded-full p-2.5 text-foreground hover:bg-secondary transition-colors"
+          >
+            <Heart className="w-5 h-5" aria-hidden="true" />
+            {wishlist.length > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-semibold flex items-center justify-center"
+              >
+                {wishlist.length}
+              </span>
+            )}
+          </button>
 
           <button
             onClick={() => handleNavigate("cart")}
