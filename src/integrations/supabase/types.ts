@@ -14,6 +14,111 @@ export type Database = {
   }
   public: {
     Tables: {
+      products: {
+        Row: {
+          available_metals: string[]
+          carat: string
+          category: string
+          clarity: string
+          created_at: string
+          cut: string
+          description: string
+          dimensions: string
+          featured: boolean
+          hallmark_badge: string
+          id: string
+          image_url: string
+          in_stock: boolean
+          metal: string
+          origin: string
+          price_pkr: number
+          published: boolean
+          short_desc: string
+          sort_order: number
+          tag: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          available_metals?: string[]
+          carat?: string
+          category?: string
+          clarity?: string
+          created_at?: string
+          cut?: string
+          description?: string
+          dimensions?: string
+          featured?: boolean
+          hallmark_badge?: string
+          id?: string
+          image_url?: string
+          in_stock?: boolean
+          metal?: string
+          origin?: string
+          price_pkr?: number
+          published?: boolean
+          short_desc?: string
+          sort_order?: number
+          tag?: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          available_metals?: string[]
+          carat?: string
+          category?: string
+          clarity?: string
+          created_at?: string
+          cut?: string
+          description?: string
+          dimensions?: string
+          featured?: boolean
+          hallmark_badge?: string
+          id?: string
+          image_url?: string
+          in_stock?: boolean
+          metal?: string
+          origin?: string
+          price_pkr?: number
+          published?: boolean
+          short_desc?: string
+          sort_order?: number
+          tag?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          address: string
+          announcement: string
+          email: string
+          id: number
+          updated_at: string
+          whatsapp_display: string
+          whatsapp_number: string
+        }
+        Insert: {
+          address?: string
+          announcement?: string
+          email?: string
+          id?: number
+          updated_at?: string
+          whatsapp_display?: string
+          whatsapp_number?: string
+        }
+        Update: {
+          address?: string
+          announcement?: string
+          email?: string
+          id?: number
+          updated_at?: string
+          whatsapp_display?: string
+          whatsapp_number?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
