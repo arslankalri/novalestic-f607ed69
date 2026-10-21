@@ -4,6 +4,8 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { NovalesticLogo } from "@/novalestic/components/NovalesticLogo";
+import { AdminDashboard } from "@/novalestic/admin/AdminDashboard";
+import { Toaster } from "@/components/ui/sonner";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -63,6 +65,14 @@ function AdminPage() {
     setStatus("signed-out");
   };
 
+  if (status === "admin")
+    return (
+      <>
+        <AdminDashboard email={user?.email ?? ""} onSignOut={signOut} />
+        <Toaster />
+      </>
+    );
+
   return (
     <main className="min-h-screen bg-background flex items-center justify-center px-4 py-16">
       <div className="w-full max-w-md rounded-[1.5rem] bg-card shadow-soft p-8 sm:p-10 text-center">
@@ -98,19 +108,6 @@ function AdminPage() {
             </p>
             <button type="button" onClick={signOut} className="text-sm underline text-foreground">
               Sign out and use another account
-            </button>
-          </>
-        )}
-
-        {status === "admin" && (
-          <>
-            <h1 className="font-serif-luxury text-3xl text-foreground mb-3">Welcome back</h1>
-            <p className="text-sm text-muted-foreground mb-8">Signed in as {user?.email}</p>
-            <p className="text-sm text-muted-foreground mb-8">
-              Product management tools will appear here.
-            </p>
-            <button type="button" onClick={signOut} className="text-sm underline text-foreground">
-              Sign out
             </button>
           </>
         )}

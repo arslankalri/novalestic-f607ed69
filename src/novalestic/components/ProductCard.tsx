@@ -5,7 +5,7 @@ import type { Product } from "../types";
 
 /** Shared storefront card used by the home collection grid and the catalogue. */
 export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
-  const { navigateTo, formatPrice } = useShop();
+  const { navigateTo, formatPrice, settings } = useShop();
   const enquiryText =
     product.pricePKR > 0
       ? `Hello NOVALESTIC JEWELLERS, I am interested in ${product.title}. The listed price is ${formatPrice(product.pricePKR)}. Please confirm current availability and product details.`
@@ -44,7 +44,7 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
 
         <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 transition-all duration-300 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:group-focus-within:translate-y-0 sm:group-focus-within:opacity-100">
           <a
-            href={`https://wa.me/923019653550?text=${encodeURIComponent(enquiryText)}`}
+            href={`https://wa.me/${settings.whatsapp_number}?text=${encodeURIComponent(enquiryText)}`}
             target="_blank"
             rel="noreferrer"
             className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald hover:bg-emerald-hover text-emerald-foreground py-2.5 text-xs font-semibold tracking-wide transition-colors"

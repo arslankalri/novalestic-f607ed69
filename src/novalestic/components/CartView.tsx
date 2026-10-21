@@ -2,7 +2,6 @@ import React from "react";
 import { useShop } from "../context/ShopContext";
 import { ArrowLeft, Info, MessageCircle, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 
-const WHATSAPP_NUMBER = "923019653550";
 
 export const CartView: React.FC = () => {
   const {
@@ -13,7 +12,9 @@ export const CartView: React.FC = () => {
     removeFromCart,
     updateCartQuantity,
     navigateTo,
+    settings,
   } = useShop();
+  const WHATSAPP_NUMBER = settings.whatsapp_number;
 
   const hasUnpricedItems = cart.some((item) => item.product.pricePKR <= 0);
   const whatsappMessage = [

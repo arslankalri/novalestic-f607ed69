@@ -1,10 +1,16 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { Product, CartItem } from "../types";
-import { fetchPublishedProducts } from "../data/publishedProducts";
+import {
+  fetchPublishedProducts,
+  fetchSiteSettings,
+  DEFAULT_SETTINGS,
+  type SiteSettings,
+} from "../data/publishedProducts";
 
 export type ProductsStatus = "loading" | "ready" | "error";
 
 interface ShopContextType {
+  settings: SiteSettings;
   products: Product[];
   productsStatus: ProductsStatus;
   productsError: string | null;
@@ -45,6 +51,13 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [productsError, setProductsError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const reloadProducts = useCallback(() => setReloadKey((k) => k + 1), []);
+  const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SETTINGS);
+
+  useEffect(() => {
+    fetchSiteSettings()
+      .then(setSettings)
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -269,6 +282,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
   return (
     <ShopContext.Provider
       value={{
+        settings,
         products,
         productsStatus,
         productsError,

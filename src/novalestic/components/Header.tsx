@@ -4,7 +4,7 @@ import { NovalesticLogo } from "./NovalesticLogo";
 import { ShoppingBag, Menu, X } from "lucide-react";
 
 export const Header: React.FC = () => {
-  const { currentView, navigateTo, cartCount } = useShop();
+  const { currentView, navigateTo, cartCount, settings } = useShop();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -56,7 +56,7 @@ export const Header: React.FC = () => {
           <span className="text-champagne mx-2" aria-hidden="true">
             ·
           </span>{" "}
-          Jewellery, considered
+          {settings.announcement}
         </p>
       </div>
 

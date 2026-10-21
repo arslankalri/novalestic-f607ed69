@@ -4,7 +4,7 @@ import { NovalesticLogo } from "./NovalesticLogo";
 import { Mail, MapPin, MessageCircle } from "lucide-react";
 
 export const Footer: React.FC = () => {
-  const { navigateTo } = useShop();
+  const { navigateTo, settings } = useShop();
 
   const links = [
     { label: "All Jewellery", view: "shop" },
@@ -53,22 +53,21 @@ export const Footer: React.FC = () => {
             <h2 className="eyebrow font-sans text-muted-foreground mb-5">Contact</h2>
             <div className="space-y-3 text-sm text-muted-foreground">
               <a
-                href="https://wa.me/923019653550"
+                href={`https://wa.me/${settings.whatsapp_number}`}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-2 hover:text-emerald transition-colors"
               >
-                <MessageCircle className="w-4 h-4" aria-hidden="true" /> WhatsApp: 0301 9653550
+                <MessageCircle className="w-4 h-4" aria-hidden="true" /> WhatsApp: {settings.whatsapp_display}
               </a>
               <a
-                href="mailto:novalestic1@gmail.com"
+                href={`mailto:${settings.email}`}
                 className="flex items-center gap-2 hover:text-foreground transition-colors"
               >
-                <Mail className="w-4 h-4" aria-hidden="true" /> novalestic1@gmail.com
+                <Mail className="w-4 h-4" aria-hidden="true" /> {settings.email}
               </a>
               <p className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" /> Barrier 2, Wah
-                Cantt, Taxila, Pakistan
+                <MapPin className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" /> {settings.address}
               </p>
             </div>
           </div>

@@ -1,10 +1,13 @@
 import React from "react";
+import { useShop } from "../context/ShopContext";
 import { Mail, MapPin, MessageCircle, ArrowUpRight } from "lucide-react";
 
-const WHATSAPP_URL = "https://wa.me/923019653550";
-const EMAIL = "novalestic1@gmail.com";
 
-export const ContactView: React.FC = () => (
+export const ContactView: React.FC = () => {
+  const { settings } = useShop();
+  const WHATSAPP_URL = `https://wa.me/${settings.whatsapp_number}`;
+  const EMAIL = settings.email;
+  return (
   <main className="w-full bg-background min-h-screen pt-36 pb-24">
     <div className="shell max-w-5xl">
       <div className="text-center py-10 sm:py-16">
@@ -35,7 +38,7 @@ export const ContactView: React.FC = () => (
         >
           <MessageCircle className="w-5 h-5 text-emerald mb-6" aria-hidden="true" />
           <h2 className="font-serif-luxury text-xl text-foreground">WhatsApp</h2>
-          <p className="text-sm text-muted-foreground mt-2">0301 9653550</p>
+          <p className="text-sm text-muted-foreground mt-2">{settings.whatsapp_display}</p>
           <p className="text-xs text-champagne mt-5">Product enquiries and orders ↗</p>
         </a>
         <a
@@ -51,7 +54,7 @@ export const ContactView: React.FC = () => (
           <MapPin className="w-5 h-5 text-champagne mb-6" aria-hidden="true" />
           <h2 className="font-serif-luxury text-xl text-foreground">Visit Us</h2>
           <p className="text-sm text-muted-foreground mt-2">
-            Barrier 2, Wah Cantt, Taxila, Pakistan
+            {settings.address}
           </p>
           <p className="text-xs text-champagne mt-5">Contact us before visiting</p>
         </div>
@@ -63,3 +66,4 @@ export const ContactView: React.FC = () => (
     </div>
   </main>
 );
+};
