@@ -50,7 +50,11 @@ export function AnalyticsPanel() {
   const stats = useMemo(() => {
     const rows: Record<string, { view: number; visitors: Set<string>; wishlist: number; cart: number; whatsapp: number }> = {};
     (events ?? []).forEach((e) => {
-      const r = (rows[e.product_id] ??= { view: 0, visitors: new Set(), wishlist: 0, cart: 0, whatsapp: 0 });
+      let r = rows[e.product_id];
+      if (!r) {
+        r = { view: 0, visitors: new Set(), wishlist: 0, cart: 0, whatsapp: 0 };
+        rows[e.product_id] = r;
+      }
       if (e.event_type === "view") {
         r.view++;
         r.visitors.add(e.guest_id);
