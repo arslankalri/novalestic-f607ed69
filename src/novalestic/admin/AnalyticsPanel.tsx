@@ -54,7 +54,9 @@ export function AnalyticsPanel() {
       if (e.event_type === "view") {
         r.view++;
         r.visitors.add(e.guest_id);
-      } else if (e.event_type in r) (r as unknown as Record<string, number>)[e.event_type]++;
+      } else if (e.event_type === "wishlist") r.wishlist++;
+      else if (e.event_type === "cart") r.cart++;
+      else if (e.event_type === "whatsapp") r.whatsapp++;
     });
     return Object.entries(rows).sort((a, b) => b[1].view - a[1].view);
   }, [events]);
