@@ -112,19 +112,6 @@ function AdminPage() {
           </>
         )}
 
-        {status === "admin" && (
-          <>
-            <h1 className="font-serif-luxury text-3xl text-foreground mb-3">Welcome back</h1>
-            <p className="text-sm text-muted-foreground mb-8">Signed in as {user?.email}</p>
-            <p className="text-sm text-muted-foreground mb-8">
-              Product management tools will appear here.
-            </p>
-            <button type="button" onClick={signOut} className="text-sm underline text-foreground">
-              Sign out
-            </button>
-          </>
-        )}
-
         <div className="mt-8">
           <Link to="/" className="text-xs text-muted-foreground hover:text-foreground">
             ← Back to the shop

@@ -21,7 +21,7 @@ export function rowToProduct(r: ProductRow): Product {
     title: r.title,
     category: r.category as Product["category"],
     pricePKR: r.price_pkr,
-    hallmarkBadge: r.hallmark_badge || undefined,
+    ...(r.hallmark_badge ? { hallmarkBadge: r.hallmark_badge } : {}),
     metal: r.metal,
     availableMetals: r.available_metals.length ? r.available_metals : r.metal ? [r.metal] : [],
     carat: r.carat,

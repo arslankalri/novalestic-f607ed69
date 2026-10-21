@@ -99,14 +99,20 @@ function ProductsManager() {
 
   const quickUpdate = async (id: string, patch: Partial<ProductRow>) => {
     const { error } = await supabase.from("products").update(patch).eq("id", id);
-    if (error) return toast.error("Couldn't save");
+    if (error) {
+      toast.error("Couldn't save");
+      return;
+    }
     setItems((prev) => prev?.map((p) => (p.id === id ? { ...p, ...patch } : p)) ?? null);
   };
 
   const remove = async (p: ProductRow) => {
     if (!window.confirm(`Delete "${p.title}"? This can't be undone.`)) return;
     const { error } = await supabase.from("products").delete().eq("id", p.id);
-    if (error) return toast.error("Couldn't delete");
+    if (error) {
+      toast.error("Couldn't delete");
+      return;
+    }
     toast.success("Product deleted");
     setItems((prev) => prev?.filter((x) => x.id !== p.id) ?? null);
   };
@@ -239,7 +245,10 @@ function ProductForm({ initial, onCancel, onSaved }: { initial: Draft; onCancel:
   };
 
   const save = async () => {
-    if (!d.title.trim()) return toast.error("Please add a product name");
+    if (!d.title.trim()) {
+      toast.error("Please add a product name");
+      return;
+    }
     setSaving(true);
     const metals = metalsText.split(",").map((m) => m.trim()).filter(Boolean);
     const { id, ...rest } = d;
@@ -248,7 +257,10 @@ function ProductForm({ initial, onCancel, onSaved }: { initial: Draft; onCancel:
       ? await supabase.from("products").update(payload).eq("id", id)
       : await supabase.from("products").insert(payload);
     setSaving(false);
-    if (error) return toast.error("Couldn't save the product");
+    if (error) {
+      toast.error("Couldn't save the product");
+      return;
+    }
     toast.success(id ? "Product updated" : "Product added");
     onSaved();
   };
