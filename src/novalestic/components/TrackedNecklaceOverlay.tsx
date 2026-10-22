@@ -12,8 +12,8 @@ type Props = {
 
 /**
  * Browser-only 2D necklace preview using face geometry and shoulder fallback.
- * This is an independent implementation inspired by common AR tracking patterns;
- * it is not true 3D rendering and does not send camera frames to a server.
+ * The product asset is flipped vertically at draw time so the pendant hangs
+ * below the chain anchor. This is not true 3D rendering.
  */
 export function TrackedNecklaceOverlay({
   videoRef,
@@ -138,6 +138,23 @@ export function TrackedNecklaceOverlay({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const drawNecklace = (asset: HTMLImageElement, transform: NecklaceTransform) => {
+      ctx.save();
+      ctx.translate(transform.x, transform.y);
+      ctx.rotate(transform.rotation);
+      // The current uploaded necklace asset has its pendant/chain orientation inverted.
+      // Flip the image vertically around its center so the pendant hangs downward.
+      ctx.scale(1, -1);
+      ctx.drawImage(
+        asset,
+        -transform.width / 2,
+        -transform.height / 2,
+        transform.width,
+        transform.height,
+      );
+      ctx.restore();
+    };
+
     const render = () => {
       const video = videoRef.current;
       const faceTracker = faceTrackerRef.current;
@@ -185,19 +202,7 @@ export function TrackedNecklaceOverlay({
           previousTransformRef.current = smoothed;
           lostFramesRef.current = 0;
           const asset = imageRef.current;
-          if (asset && asset.naturalWidth > 0) {
-            ctx.save();
-            ctx.translate(smoothed.x, smoothed.y);
-            ctx.rotate(smoothed.rotation);
-            ctx.drawImage(
-              asset,
-              -smoothed.width / 2,
-              -smoothed.height / 2,
-              smoothed.width,
-              smoothed.height,
-            );
-            ctx.restore();
-          }
+          if (asset && asset.naturalWidth > 0) drawNecklace(asset, smoothed);
         } else {
           lostFramesRef.current += 1;
           if (lostFramesRef.current > 8) {
@@ -208,9 +213,7 @@ export function TrackedNecklaceOverlay({
             if (last && asset && asset.naturalWidth > 0) {
               ctx.save();
               ctx.globalAlpha = Math.max(0.15, 1 - lostFramesRef.current / 10);
-              ctx.translate(last.x, last.y);
-              ctx.rotate(last.rotation);
-              ctx.drawImage(asset, -last.width / 2, -last.height / 2, last.width, last.height);
+              drawNecklace(asset, last);
               ctx.restore();
             }
           }
