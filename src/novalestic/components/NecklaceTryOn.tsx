@@ -27,7 +27,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
   const [cameraError, setCameraError] = useState("");
   const [overlayUrl, setOverlayUrl] = useState(tryOnImageUrl ?? "");
   const [localOverlayUrl, setLocalOverlayUrl] = useState("");
-  const [overlayWidth, setOverlayWidth] = useState(22);
+  const [overlayWidth, setOverlayWidth] = useState(18);
   const [pendantOnlyUrl, setPendantOnlyUrl] = useState("");
   const [pendantProcessing, setPendantProcessing] = useState(false);
 
@@ -182,7 +182,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
     image.src = productImageUrl;
     return () => { cancelled = true; };
   }, [open, productImageUrl, tryOnImageUrl]);
-  const [overlayTop, setOverlayTop] = useState(65);
+  const [overlayTop, setOverlayTop] = useState(70);
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
 
   useEffect(() => {
@@ -356,19 +356,19 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
                   </filter>
                 </defs>
                 <path
-                  d="M 18 43 C 23 58, 34 68, 50 74 C 66 68, 77 58, 82 43"
+                  d="M 20 34 C 26 52, 37 64, 50 72 C 63 64, 74 52, 80 34"
                   fill="none"
                   stroke="#1b1710"
-                  strokeWidth="1.5"
+                  strokeWidth="1.15"
                   strokeLinecap="round"
                   opacity="0.55"
                   filter="url(#tryon-chain-shadow)"
                 />
                 <path
-                  d="M 18 43 C 23 58, 34 68, 50 74 C 66 68, 77 58, 82 43"
+                  d="M 20 34 C 26 52, 37 64, 50 72 C 63 64, 74 52, 80 34"
                   fill="none"
                   stroke="url(#tryon-chain-gold)"
-                  strokeWidth="0.9"
+                  strokeWidth="0.55"
                   strokeLinecap="round"
                 />
               </svg>
@@ -381,16 +381,19 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
                 className="pointer-events-none absolute left-1/2 select-none object-contain"
                 style={{
                   top: `${overlayTop}%`,
+                  left: "50%",
                   width: `${overlayWidth}%`,
                   height: "auto",
                   transform: "translateX(-50%)",
-                  maxHeight: "50%",
+                  maxHeight: "24%",
+                  objectFit: "contain",
+                  zIndex: 2,
                 }}
               />
             )}
             {cameraState === "ready" && !overlayUrl && (
               <div className="absolute inset-x-3 bottom-3 rounded-xl bg-black/65 p-3 text-center text-xs text-white backdrop-blur">
-                The same chain is shown with the isolated pendant. If the product photo has a complex background, upload a transparent pendant cutout for the cleanest result.
+                The chain curves down to the pendant attachment point. Automatic cutout quality depends on the product photo; use a transparent pendant image if the gemstone edges are not clean.
               </div>
             )}
             {productImageUrl && !overlayUrl && !pendantOnlyUrl && (
