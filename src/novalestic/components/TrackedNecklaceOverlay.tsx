@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
 
 type Props = {
-  videoRef: React.RefObject<HTMLVideoElement | null>;
+  videoRef: RefObject<HTMLVideoElement | null>;
   imageUrl: string;
   mirrored: boolean;
   widthPercent: number;
@@ -79,7 +79,6 @@ export function TrackedNecklaceOverlay({
 
   useEffect(() => {
     const image = new Image();
-    image.crossOrigin = "anonymous";
     image.src = imageUrl;
     image.onload = () => { imageRef.current = image; };
     image.onerror = () => { imageRef.current = null; };
