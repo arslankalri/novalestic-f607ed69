@@ -28,6 +28,98 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
   const [overlayUrl, setOverlayUrl] = useState(tryOnImageUrl ?? "");
   const [localOverlayUrl, setLocalOverlayUrl] = useState("");
   const [overlayWidth, setOverlayWidth] = useState(46);
+  const [pendantOnlyUrl, setPendantOnlyUrl] = useState("");
+  const [pendantProcessing, setPendantProcessing] = useState(false);
+
+  // Make a pendant-only layer from the product image. The crop focuses on the
+  // lower-center pendant area and removes a light studio background where possible.
+  // This is a best-effort helper; product images with busy backgrounds need a cutout.
+  useEffect(() => {
+    if (!open || !productImageUrl || tryOnImageUrl) {
+      setPendantOnlyUrl("");
+      return;
+    }
+
+    let cancelled = false;
+    setPendantProcessing(true);
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.onload = () => {
+      try {
+        const source = document.createElement("canvas");
+        source.width = image.naturalWidth;
+        source.height = image.naturalHeight;
+        const sourceContext = source.getContext("2d", { willReadFrequently: true });
+        if (!sourceContext) throw new Error("Canvas unavailable");
+        sourceContext.drawImage(image, 0, 0);
+
+        // Jewelry listing photos typically center the pendant near the lower half.
+        const cropWidth = Math.round(source.width * 0.58);
+        const cropHeight = Math.round(source.height * 0.48);
+        const cropX = Math.round((source.width - cropWidth) / 2);
+        const cropY = Math.round(source.height * 0.42);
+        const output = document.createElement("canvas");
+        output.width = cropWidth;
+        output.height = cropHeight;
+        const context = output.getContext("2d", { willReadFrequently: true });
+        if (!context) throw new Error("Canvas unavailable");
+        context.drawImage(source, cropX, cropY, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
+
+        const frame = context.getImageData(0, 0, cropWidth, cropHeight);
+        const pixels = frame.data;
+        // Remove near-white / near-neutral background pixels. Do not remove
+        // bright pixels surrounded by darker jewelry, so diamond highlights survive.
+        const visited = new Uint8Array(cropWidth * cropHeight);
+        const queue = new Int32Array(cropWidth * cropHeight);
+        let head = 0;
+        let tail = 0;
+        const isBackground = (index: number) => {
+          const offset = index * 4;
+          const red = pixels[offset], green = pixels[offset + 1], blue = pixels[offset + 2];
+          return red > 218 && green > 218 && blue > 218 &&
+            Math.max(red, green, blue) - Math.min(red, green, blue) < 35;
+        };
+        const enqueue = (index: number) => {
+          if (index < 0 || index >= cropWidth * cropHeight || visited[index] || !isBackground(index)) return;
+          visited[index] = 1;
+          queue[tail++] = index;
+        };
+        for (let x = 0; x < cropWidth; x++) {
+          enqueue(x);
+          enqueue((cropHeight - 1) * cropWidth + x);
+        }
+        for (let y = 0; y < cropHeight; y++) {
+          enqueue(y * cropWidth);
+          enqueue(y * cropWidth + cropWidth - 1);
+        }
+        while (head < tail) {
+          const index = queue[head++];
+          const x = index % cropWidth, y = Math.floor(index / cropWidth);
+          const offset = index * 4;
+          pixels[offset + 3] = 0;
+          if (x > 0) enqueue(index - 1);
+          if (x + 1 < cropWidth) enqueue(index + 1);
+          if (y > 0) enqueue(index - cropWidth);
+          if (y + 1 < cropHeight) enqueue(index + cropWidth);
+        }
+        context.putImageData(frame, 0, 0);
+        const result = output.toDataURL("image/png");
+        if (!cancelled) setPendantOnlyUrl(result);
+      } catch {
+        if (!cancelled) setPendantOnlyUrl("");
+      } finally {
+        if (!cancelled) setPendantProcessing(false);
+      }
+    };
+    image.onerror = () => {
+      if (!cancelled) {
+        setPendantOnlyUrl("");
+        setPendantProcessing(false);
+      }
+    };
+    image.src = productImageUrl;
+    return () => { cancelled = true; };
+  }, [open, productImageUrl, tryOnImageUrl]);
   const [overlayTop, setOverlayTop] = useState(43);
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
 
@@ -181,10 +273,10 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
               </div>
             )}
 
-            {cameraState === "ready" && overlayUrl && (
+            {cameraState === "ready" && (overlayUrl || pendantOnlyUrl) && (
               <img
-                src={overlayUrl}
-                alt={`${productName} virtual preview overlay`}
+                src={overlayUrl || pendantOnlyUrl}
+                alt={`${productName} pendant virtual preview overlay`}
                 draggable={false}
                 className="pointer-events-none absolute left-1/2 select-none object-contain"
                 style={{
@@ -198,10 +290,10 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
             )}
             {cameraState === "ready" && !overlayUrl && (
               <div className="absolute inset-x-3 bottom-3 rounded-xl bg-black/65 p-3 text-center text-xs text-white backdrop-blur">
-                The product photo is shown beside the preview. A pendant-only cutout is needed to combine it with the standard chain.
+                A standard chain is shown with the pendant area extracted from the product photo. If the pendant looks cropped incorrectly, use a clean pendant cutout.
               </div>
             )}
-            {productImageUrl && !overlayUrl && (
+            {productImageUrl && !overlayUrl && !pendantOnlyUrl && (
               <div className="absolute right-3 top-3 z-[2] w-28 overflow-hidden rounded-xl border border-white/25 bg-white p-1.5 shadow-xl sm:w-36">
                 <img
                   src={productImageUrl}
@@ -244,8 +336,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
           <p className="eyebrow">Preview controls</p>
           <h3 className="mt-2 font-serif-luxury text-xl">Fine-tune the fit</h3>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            This first prototype uses manual placement. Automatic neck tracking comes after we
-            connect real product-specific transparent images and validate tracking quality.
+            The chain uses one consistent placement. The pendant is extracted from the selected product photo when possible; image backgrounds and pendant positions vary, so check the result.
           </p>
 
           <div className="mt-5">
