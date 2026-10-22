@@ -371,6 +371,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({ productId 
       {product.category === "necklaces" && (
         <NecklaceTryOn
           productName={product.title}
+          productImageUrl={product.image}
           open={tryOnOpen}
           onClose={() => setTryOnOpen(false)}
           tryOnImageUrl={(product as typeof product & { tryOnImageUrl?: string }).tryOnImageUrl}
