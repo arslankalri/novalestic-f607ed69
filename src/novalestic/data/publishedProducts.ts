@@ -33,6 +33,7 @@ export function rowToProduct(r: ProductRow): Product {
     shortDesc: r.short_desc,
     description: r.description,
     image: r.image_url,
+    tryOnImageUrl: r.try_on_image_url || "",
     inStock: r.in_stock,
     featured: r.featured,
   };
