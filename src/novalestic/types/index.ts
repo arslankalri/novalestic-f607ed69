@@ -17,6 +17,7 @@ export interface Product {
   shortDesc: string;
   description: string;
   image: string;
+  tryOnImageUrl?: string;
   inStock: boolean;
   featured: boolean;
 }
