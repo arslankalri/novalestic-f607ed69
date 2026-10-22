@@ -3,6 +3,8 @@ import { AlertCircle, Camera, RotateCcw, Upload, X } from "lucide-react";
 
 interface NecklaceTryOnProps {
   productName: string;
+  /** The selected product listing image, shown even when no transparent cutout exists. */
+  productImageUrl?: string | undefined;
   open: boolean;
   onClose: () => void;
   /** A merchant-supplied transparent PNG/WebP showing this exact necklace. */
@@ -13,6 +15,7 @@ type CameraState = "idle" | "starting" | "ready" | "error";
 
 export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
   productName,
+  productImageUrl,
   open,
   onClose,
   tryOnImageUrl,
@@ -195,7 +198,19 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
             )}
             {cameraState === "ready" && !overlayUrl && (
               <div className="absolute inset-x-3 bottom-3 rounded-xl bg-black/65 p-3 text-center text-xs text-white backdrop-blur">
-                Add the product's transparent necklace image in the panel to preview it.
+                The product photo is shown beside the preview. Upload a transparent necklace cutout to place the necklace over the camera image.
+              </div>
+            )}
+            {productImageUrl && !overlayUrl && (
+              <div className="absolute right-3 top-3 z-[2] w-28 overflow-hidden rounded-xl border border-white/25 bg-white p-1.5 shadow-xl sm:w-36">
+                <img
+                  src={productImageUrl}
+                  alt={productName}
+                  className="aspect-[4/5] w-full rounded-lg object-contain"
+                />
+                <p className="mt-1 truncate px-1 text-[10px] font-medium text-neutral-800">
+                  Selected necklace
+                </p>
               </div>
             )}
           </div>
