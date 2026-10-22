@@ -27,162 +27,9 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
   const [cameraError, setCameraError] = useState("");
   const [overlayUrl, setOverlayUrl] = useState(tryOnImageUrl ?? "");
   const [localOverlayUrl, setLocalOverlayUrl] = useState("");
-  const [overlayWidth, setOverlayWidth] = useState(18);
-  const [pendantOnlyUrl, setPendantOnlyUrl] = useState("");
-  const [pendantProcessing, setPendantProcessing] = useState(false);
+  const [overlayWidth, setOverlayWidth] = useState(46);
 
-  // Make a pendant-only layer from the product image. The crop focuses on the
-  // lower-center pendant area and removes a light studio background where possible.
-  // This is a best-effort helper; product images with busy backgrounds need a cutout.
-  useEffect(() => {
-    if (!open || !productImageUrl || tryOnImageUrl) {
-      setPendantOnlyUrl("");
-      return;
-    }
-
-    let cancelled = false;
-    setPendantProcessing(true);
-    const image = new Image();
-    image.crossOrigin = "anonymous";
-    image.onload = () => {
-      try {
-        const source = document.createElement("canvas");
-        source.width = image.naturalWidth;
-        source.height = image.naturalHeight;
-        const sourceContext = source.getContext("2d", { willReadFrequently: true });
-        if (!sourceContext) throw new Error("Canvas unavailable");
-        sourceContext.drawImage(image, 0, 0);
-
-        // Jewelry listing photos typically center the pendant near the lower half.
-        const cropWidth = Math.round(source.width * 0.72);
-        const cropHeight = Math.round(source.height * 0.62);
-        const cropX = Math.round((source.width - cropWidth) / 2);
-        const cropY = Math.round(source.height * 0.30);
-        const output = document.createElement("canvas");
-        output.width = cropWidth;
-        output.height = cropHeight;
-        const context = output.getContext("2d", { willReadFrequently: true });
-        if (!context) throw new Error("Canvas unavailable");
-        context.drawImage(source, cropX, cropY, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
-
-        const frame = context.getImageData(0, 0, cropWidth, cropHeight);
-        const pixels = frame.data;
-        // Flood-fill the background from the crop edges. Unlike a white-only
-        // threshold, this also handles dark velvet / black product-photo backdrops.
-        // Pixels are removed only when connected to the border, helping preserve
-        // bright diamond facets and metallic highlights inside the pendant.
-        const visited = new Uint8Array(cropWidth * cropHeight);
-        const queue = new Int32Array(cropWidth * cropHeight);
-        let head = 0;
-        let tail = 0;
-        const borderSamples: number[] = [];
-        const addSample = (index: number) => {
-          const offset = index * 4;
-          borderSamples.push(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
-        };
-        for (let x = 0; x < cropWidth; x += Math.max(1, Math.floor(cropWidth / 24))) {
-          addSample(x);
-          addSample((cropHeight - 1) * cropWidth + x);
-        }
-        for (let y = 0; y < cropHeight; y += Math.max(1, Math.floor(cropHeight / 24))) {
-          addSample(y * cropWidth);
-          addSample(y * cropWidth + cropWidth - 1);
-        }
-        const sortedSamples = (channel: number) =>
-          borderSamples.filter((_, index) => index % 3 === channel).sort((a, b) => a - b);
-        const redSamples = sortedSamples(0);
-        const greenSamples = sortedSamples(1);
-        const blueSamples = sortedSamples(2);
-        const median = (values: number[]) => values[Math.floor(values.length / 2)] ?? 255;
-        const bgRed = median(redSamples), bgGreen = median(greenSamples), bgBlue = median(blueSamples);
-        const bgSpread = Math.max(
-          Math.max(...redSamples) - Math.min(...redSamples),
-          Math.max(...greenSamples) - Math.min(...greenSamples),
-          Math.max(...blueSamples) - Math.min(...blueSamples),
-        );
-        const tolerance = bgSpread < 30 ? 42 : 28;
-        const isBackground = (index: number) => {
-          const offset = index * 4;
-          const red = pixels[offset], green = pixels[offset + 1], blue = pixels[offset + 2];
-          const distance = Math.sqrt(
-            (red - bgRed) ** 2 + (green - bgGreen) ** 2 + (blue - bgBlue) ** 2,
-          );
-          return distance < tolerance;
-        };
-        const enqueue = (index: number) => {
-          if (index < 0 || index >= cropWidth * cropHeight || visited[index] || !isBackground(index)) return;
-          visited[index] = 1;
-          queue[tail++] = index;
-        };
-        for (let x = 0; x < cropWidth; x++) {
-          enqueue(x);
-          enqueue((cropHeight - 1) * cropWidth + x);
-        }
-        for (let y = 0; y < cropHeight; y++) {
-          enqueue(y * cropWidth);
-          enqueue(y * cropWidth + cropWidth - 1);
-        }
-        while (head < tail) {
-          const index = queue[head++];
-          const x = index % cropWidth, y = Math.floor(index / cropWidth);
-          const offset = index * 4;
-          pixels[offset + 3] = 0;
-          if (x > 0) enqueue(index - 1);
-          if (x + 1 < cropWidth) enqueue(index + 1);
-          if (y > 0) enqueue(index - cropWidth);
-          if (y + 1 < cropHeight) enqueue(index + cropWidth);
-        }
-        context.putImageData(frame, 0, 0);
-
-        // Trim transparent margins so the pendant is positioned by its visible
-        // pixels, not by the original photo crop (which may include large gaps).
-        const cleaned = context.getImageData(0, 0, cropWidth, cropHeight);
-        let minX = cropWidth, minY = cropHeight, maxX = -1, maxY = -1;
-        for (let y = 0; y < cropHeight; y++) {
-          for (let x = 0; x < cropWidth; x++) {
-            if (cleaned.data[(y * cropWidth + x) * 4 + 3] > 24) {
-              minX = Math.min(minX, x);
-              minY = Math.min(minY, y);
-              maxX = Math.max(maxX, x);
-              maxY = Math.max(maxY, y);
-            }
-          }
-        }
-        if (maxX >= minX && maxY >= minY) {
-          const padding = Math.max(4, Math.round(Math.max(maxX - minX, maxY - minY) * 0.12));
-          const left = Math.max(0, minX - padding);
-          const top = Math.max(0, minY - padding);
-          const right = Math.min(cropWidth, maxX + padding + 1);
-          const bottom = Math.min(cropHeight, maxY + padding + 1);
-          const trimmed = document.createElement("canvas");
-          trimmed.width = right - left;
-          trimmed.height = bottom - top;
-          const trimmedContext = trimmed.getContext("2d");
-          if (trimmedContext) {
-            trimmedContext.drawImage(output, left, top, trimmed.width, trimmed.height, 0, 0, trimmed.width, trimmed.height);
-            const result = trimmed.toDataURL("image/png");
-            if (!cancelled) setPendantOnlyUrl(result);
-            return;
-          }
-        }
-        const result = output.toDataURL("image/png");
-        if (!cancelled) setPendantOnlyUrl(result);
-      } catch {
-        if (!cancelled) setPendantOnlyUrl("");
-      } finally {
-        if (!cancelled) setPendantProcessing(false);
-      }
-    };
-    image.onerror = () => {
-      if (!cancelled) {
-        setPendantOnlyUrl("");
-        setPendantProcessing(false);
-      }
-    };
-    image.src = productImageUrl;
-    return () => { cancelled = true; };
-  }, [open, productImageUrl, tryOnImageUrl]);
-  const [overlayTop, setOverlayTop] = useState(70);
+  const [overlayTop, setOverlayTop] = useState(35);
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
 
   useEffect(() => {
@@ -335,47 +182,10 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
               </div>
             )}
 
-            {cameraState === "ready" && (
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                className="pointer-events-none absolute inset-0 h-full w-full"
-                style={{ zIndex: 1 }}
-              >
-                <defs>
-                  <linearGradient id="tryon-chain-gold" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#8f682c" />
-                    <stop offset="24%" stopColor="#f8e7a6" />
-                    <stop offset="50%" stopColor="#fff5cc" />
-                    <stop offset="76%" stopColor="#d3a64e" />
-                    <stop offset="100%" stopColor="#8f682c" />
-                  </linearGradient>
-                  <filter id="tryon-chain-shadow" x="-30%" y="-30%" width="160%" height="160%">
-                    <feGaussianBlur stdDeviation="0.18" />
-                  </filter>
-                </defs>
-                <path
-                  d="M 20 34 C 26 52, 37 64, 50 72 C 63 64, 74 52, 80 34"
-                  fill="none"
-                  stroke="#1b1710"
-                  strokeWidth="1.15"
-                  strokeLinecap="round"
-                  opacity="0.55"
-                  filter="url(#tryon-chain-shadow)"
-                />
-                <path
-                  d="M 20 34 C 26 52, 37 64, 50 72 C 63 64, 74 52, 80 34"
-                  fill="none"
-                  stroke="url(#tryon-chain-gold)"
-                  strokeWidth="0.55"
-                  strokeLinecap="round"
-                />
-              </svg>
-            )}
-            {cameraState === "ready" && (overlayUrl || pendantOnlyUrl) && (
+
+            {cameraState === "ready" && overlayUrl && (
               <img
-                src={overlayUrl || pendantOnlyUrl}
+                src={overlayUrl}
                 alt={`${productName} pendant virtual preview overlay`}
                 draggable={false}
                 className="pointer-events-none absolute left-1/2 select-none object-contain"
@@ -385,7 +195,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
                   width: `${overlayWidth}%`,
                   height: "auto",
                   transform: "translateX(-50%)",
-                  maxHeight: "24%",
+                  maxHeight: "58%",
                   objectFit: "contain",
                   zIndex: 2,
                 }}
@@ -393,10 +203,10 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
             )}
             {cameraState === "ready" && !overlayUrl && (
               <div className="absolute inset-x-3 bottom-3 rounded-xl bg-black/65 p-3 text-center text-xs text-white backdrop-blur">
-                The chain curves down to the pendant attachment point. Automatic cutout quality depends on the product photo; use a transparent pendant image if the gemstone edges are not clean.
+                No transparent try-on image has been added for this product yet. Upload a clean, transparent full-necklace image in the admin product editor.
               </div>
             )}
-            {productImageUrl && !overlayUrl && !pendantOnlyUrl && (
+            {productImageUrl && !overlayUrl && (
               <div className="absolute right-3 top-3 z-[2] w-28 overflow-hidden rounded-xl border border-white/25 bg-white p-1.5 shadow-xl sm:w-36">
                 <img
                   src={productImageUrl}
@@ -439,7 +249,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
           <p className="eyebrow">Preview controls</p>
           <h3 className="mt-2 font-serif-luxury text-xl">Fine-tune the fit</h3>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            The same curved chain is used for every item. The pendant is extracted from the product photo by removing the connected background; reflective or busy photos may still need a clean cutout.
+            Each product can have its own carefully prepared transparent necklace image. The live camera uses that exact image instead of cutting jewellery out of the catalogue photo.
           </p>
 
           <div className="mt-5">
@@ -463,7 +273,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
               {overlayUrl ? "Choose another image" : "Choose transparent image"}
             </button>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              The app automatically tries to remove the product photo background. For best results, use a pendant cutout with transparency.
+              Upload a full necklace cutout with a transparent background (PNG or WebP). The normal product photo remains separate.
             </p>
           </div>
 
@@ -507,7 +317,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
             type="button"
             onClick={() => {
               setOverlayWidth(46);
-              setOverlayTop(43);
+              setOverlayTop(35);
             }}
             className="mt-5 w-full rounded-full border border-border px-4 py-2.5 text-sm hover:bg-secondary"
           >
