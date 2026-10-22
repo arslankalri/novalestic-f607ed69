@@ -36,6 +36,7 @@ const emptyDraft = (): Draft => ({
   short_desc: "",
   description: "",
   image_url: "",
+  try_on_image_url: "",
   in_stock: true,
   featured: false,
   published: true,
@@ -223,6 +224,7 @@ function ProductForm({ initial, onCancel, onSaved }: { initial: Draft; onCancel:
   const [d, setD] = useState<Draft>(initial);
   const [metalsText, setMetalsText] = useState(initial.available_metals.join(", "));
   const [uploading, setUploading] = useState(false);
+  const [uploadingTryOn, setUploadingTryOn] = useState(false);
   const [saving, setSaving] = useState(false);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((prev) => ({ ...prev, [k]: v }));
 
@@ -243,6 +245,23 @@ function ProductForm({ initial, onCancel, onSaved }: { initial: Draft; onCancel:
     } finally {
       setUploading(false);
     }
+  };
+
+  const uploadTryOn = async (file: File) => {
+    if (!file.type.startsWith("image/")) { toast.error("Choose an image file, preferably a transparent PNG or WebP."); return; }
+    if (file.size > 10 * 1024 * 1024) { toast.error("Please choose an image under 10 MB."); return; }
+    setUploadingTryOn(true);
+    try {
+      const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+      const path = "try-on/" + crypto.randomUUID() + "." + ext;
+      const { error } = await supabase.storage.from("product-images").upload(path, file, { contentType: file.type, upsert: false });
+      if (error) throw error;
+      const { data, error: urlError } = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+      if (urlError || !data) throw urlError ?? new Error("Could not create image URL");
+      set("try_on_image_url", data.signedUrl);
+      toast.success("Live try-on image uploaded");
+    } catch { toast.error("Try-on image upload failed. Check the product-images storage bucket and try again."); }
+    finally { setUploadingTryOn(false); }
   };
 
   const save = async () => {
@@ -291,6 +310,24 @@ function ProductForm({ initial, onCancel, onSaved }: { initial: Draft; onCancel:
               onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
             />
           </label>
+        </Field>
+
+        <Field
+          label="Live camera try-on image"
+          hint="Upload a full necklace image with a transparent background (PNG/WebP). This exact image will appear on the live camera. Keep the normal product photo separate."
+        >
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex h-36 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-secondary">
+              {uploadingTryOn ? <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /> : d.try_on_image_url ? <img src={d.try_on_image_url} alt="Live try-on necklace overlay preview" className="h-full w-full object-contain" /> : <span className="px-2 text-center text-xs text-muted-foreground">No overlay image</span>}
+            </div>
+            <div className="flex flex-col items-start gap-2">
+              <label className="cursor-pointer rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary">
+                {d.try_on_image_url ? "Replace try-on image" : "Upload try-on image"}
+                <input type="file" accept="image/png,image/webp,image/*" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadTryOn(file); e.currentTarget.value = ""; }} />
+              </label>
+              {d.try_on_image_url && <Button type="button" variant="ghost" size="sm" onClick={() => set("try_on_image_url", "")}>Remove try-on image</Button>}
+            </div>
+          </div>
         </Field>
 
         <Field label="Product name">
@@ -353,7 +390,7 @@ function ProductForm({ initial, onCancel, onSaved }: { initial: Draft; onCancel:
 
         <div className="flex gap-3 justify-end">
           <Button variant="ghost" onClick={onCancel}>Cancel</Button>
-          <Button onClick={save} disabled={saving || uploading}>
+          <Button onClick={save} disabled={saving || uploading || uploadingTryOn}>
             {saving && <Loader2 className="w-4 h-4 animate-spin" />} Save product
           </Button>
         </div>
