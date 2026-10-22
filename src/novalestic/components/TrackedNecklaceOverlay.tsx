@@ -136,7 +136,7 @@ export function TrackedNecklaceOverlay({
             mapY(cheekA.y) - mapY(cheekB.y),
           );
           const targetX = (mapX(cheekA.x) + mapX(cheekB.x)) / 2;
-          const targetY = mapY(chin.y) + faceWidth * 0.18;
+          const targetY = mapY(chin.y) + faceWidth * ((topPercent - 34) / 100);
           const targetWidth = faceWidth * (widthPercent / 100) * 2.2;
           const alpha = 0.28;
           smoothedX = smoothedX === null ? targetX : smoothedX + (targetX - smoothedX) * alpha;
