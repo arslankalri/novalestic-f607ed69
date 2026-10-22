@@ -27,7 +27,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
   const [cameraError, setCameraError] = useState("");
   const [overlayUrl, setOverlayUrl] = useState(tryOnImageUrl ?? "");
   const [localOverlayUrl, setLocalOverlayUrl] = useState("");
-  const [overlayWidth, setOverlayWidth] = useState(46);
+  const [overlayWidth, setOverlayWidth] = useState(30);
   const [pendantOnlyUrl, setPendantOnlyUrl] = useState("");
   const [pendantProcessing, setPendantProcessing] = useState(false);
 
@@ -67,17 +67,47 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
 
         const frame = context.getImageData(0, 0, cropWidth, cropHeight);
         const pixels = frame.data;
-        // Remove near-white / near-neutral background pixels. Do not remove
-        // bright pixels surrounded by darker jewelry, so diamond highlights survive.
+        // Flood-fill the background from the crop edges. Unlike a white-only
+        // threshold, this also handles dark velvet / black product-photo backdrops.
+        // Pixels are removed only when connected to the border, helping preserve
+        // bright diamond facets and metallic highlights inside the pendant.
         const visited = new Uint8Array(cropWidth * cropHeight);
         const queue = new Int32Array(cropWidth * cropHeight);
         let head = 0;
         let tail = 0;
+        const borderSamples: number[] = [];
+        const addSample = (index: number) => {
+          const offset = index * 4;
+          borderSamples.push(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
+        };
+        for (let x = 0; x < cropWidth; x += Math.max(1, Math.floor(cropWidth / 24))) {
+          addSample(x);
+          addSample((cropHeight - 1) * cropWidth + x);
+        }
+        for (let y = 0; y < cropHeight; y += Math.max(1, Math.floor(cropHeight / 24))) {
+          addSample(y * cropWidth);
+          addSample(y * cropWidth + cropWidth - 1);
+        }
+        const sortedSamples = (channel: number) =>
+          borderSamples.filter((_, index) => index % 3 === channel).sort((a, b) => a - b);
+        const redSamples = sortedSamples(0);
+        const greenSamples = sortedSamples(1);
+        const blueSamples = sortedSamples(2);
+        const median = (values: number[]) => values[Math.floor(values.length / 2)] ?? 255;
+        const bgRed = median(redSamples), bgGreen = median(greenSamples), bgBlue = median(blueSamples);
+        const bgSpread = Math.max(
+          Math.max(...redSamples) - Math.min(...redSamples),
+          Math.max(...greenSamples) - Math.min(...greenSamples),
+          Math.max(...blueSamples) - Math.min(...blueSamples),
+        );
+        const tolerance = bgSpread < 30 ? 42 : 28;
         const isBackground = (index: number) => {
           const offset = index * 4;
           const red = pixels[offset], green = pixels[offset + 1], blue = pixels[offset + 2];
-          return red > 218 && green > 218 && blue > 218 &&
-            Math.max(red, green, blue) - Math.min(red, green, blue) < 35;
+          const distance = Math.sqrt(
+            (red - bgRed) ** 2 + (green - bgGreen) ** 2 + (blue - bgBlue) ** 2,
+          );
+          return distance < tolerance;
         };
         const enqueue = (index: number) => {
           if (index < 0 || index >= cropWidth * cropHeight || visited[index] || !isBackground(index)) return;
@@ -120,7 +150,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
     image.src = productImageUrl;
     return () => { cancelled = true; };
   }, [open, productImageUrl, tryOnImageUrl]);
-  const [overlayTop, setOverlayTop] = useState(43);
+  const [overlayTop, setOverlayTop] = useState(48);
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
 
   useEffect(() => {
@@ -328,7 +358,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
             )}
             {cameraState === "ready" && !overlayUrl && (
               <div className="absolute inset-x-3 bottom-3 rounded-xl bg-black/65 p-3 text-center text-xs text-white backdrop-blur">
-                A standard chain is shown with the pendant area extracted from the product photo. If the pendant looks cropped incorrectly, use a clean pendant cutout.
+                The same chain is shown with the isolated pendant. If the product photo has a complex background, upload a transparent pendant cutout for the cleanest result.
               </div>
             )}
             {productImageUrl && !overlayUrl && !pendantOnlyUrl && (
@@ -374,7 +404,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
           <p className="eyebrow">Preview controls</p>
           <h3 className="mt-2 font-serif-luxury text-xl">Fine-tune the fit</h3>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            The chain uses one consistent placement. The pendant is extracted from the selected product photo when possible; image backgrounds and pendant positions vary, so check the result.
+            The same curved chain is used for every item. The pendant is extracted from the product photo by removing the connected background; reflective or busy photos may still need a clean cutout.
           </p>
 
           <div className="mt-5">
@@ -398,7 +428,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
               {overlayUrl ? "Choose another image" : "Choose transparent image"}
             </button>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              For the result you want, the pendant must be isolated from the catalog photo, then layered over the standard chain.
+              The app automatically tries to remove the product photo background. For best results, use a pendant cutout with transparency.
             </p>
           </div>
 
