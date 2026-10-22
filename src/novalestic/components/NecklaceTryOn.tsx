@@ -6,7 +6,7 @@ interface NecklaceTryOnProps {
   open: boolean;
   onClose: () => void;
   /** A merchant-supplied transparent PNG/WebP showing this exact necklace. */
-  tryOnImageUrl?: string;
+  tryOnImageUrl?: string | undefined;
 }
 
 type CameraState = "idle" | "starting" | "ready" | "error";
@@ -169,7 +169,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
                 ) : (
                   <button
                     type="button"
-                    onClick={startCamera}
+                    onClick={() => startCamera()}
                     className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-neutral-900 hover:bg-white/90"
                   >
                     Start camera
