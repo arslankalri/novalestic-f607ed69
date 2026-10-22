@@ -141,6 +141,7 @@ export type Database = {
           sort_order?: number
           tag?: string
           title?: string
+          try_on_image_url?: string
           updated_at?: string
         }
         Relationships: []
