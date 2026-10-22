@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
+import { FaceLandmarker, PoseLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
 
 type Props = {
   videoRef: RefObject<HTMLVideoElement | null>;
@@ -23,6 +23,7 @@ export function TrackedNecklaceOverlay({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const landmarkerRef = useRef<FaceLandmarker | null>(null);
+  const poseLandmarkerRef = useRef<PoseLandmarker | null>(null);
   const rafRef = useRef<number | null>(null);
   const lastVideoTimeRef = useRef(-1);
   const [trackingStatus, setTrackingStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -63,6 +64,34 @@ export function TrackedNecklaceOverlay({
           return;
         }
         landmarkerRef.current = landmarker;
+        // Necklace placement should follow the torso, not just the face.
+        try {
+          poseLandmarkerRef.current = await PoseLandmarker.createFromOptions(vision, {
+            baseOptions: {
+              modelAssetPath:
+                "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+              delegate: "GPU",
+            },
+            runningMode: "VIDEO",
+            numPoses: 1,
+            minPoseDetectionConfidence: 0.45,
+            minPosePresenceConfidence: 0.45,
+            minTrackingConfidence: 0.45,
+          });
+        } catch {
+          poseLandmarkerRef.current = await PoseLandmarker.createFromOptions(vision, {
+            baseOptions: {
+              modelAssetPath:
+                "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+              delegate: "CPU",
+            },
+            runningMode: "VIDEO",
+            numPoses: 1,
+            minPoseDetectionConfidence: 0.45,
+            minPosePresenceConfidence: 0.45,
+            minTrackingConfidence: 0.45,
+          });
+        }
         setTrackingStatus("ready");
       } catch {
         if (!cancelled) setTrackingStatus("error");
@@ -74,6 +103,8 @@ export function TrackedNecklaceOverlay({
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       landmarkerRef.current?.close();
       landmarkerRef.current = null;
+      poseLandmarkerRef.current?.close();
+      poseLandmarkerRef.current = null;
     };
   }, []);
 
@@ -99,6 +130,7 @@ export function TrackedNecklaceOverlay({
     const render = () => {
       const video = videoRef.current;
       const tracker = landmarkerRef.current;
+      const poseTracker = poseLandmarkerRef.current;
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const pixelWidth = Math.max(1, Math.round(rect.width * dpr));
@@ -110,10 +142,13 @@ export function TrackedNecklaceOverlay({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, rect.width, rect.height);
 
-      if (video && tracker && video.readyState >= 2 && video.currentTime !== lastVideoTimeRef.current) {
+      if (video && tracker && poseTracker && video.readyState >= 2 && video.currentTime !== lastVideoTimeRef.current) {
         lastVideoTimeRef.current = video.currentTime;
-        const result = tracker.detectForVideo(video, performance.now());
+        const now = performance.now();
+        const result = tracker.detectForVideo(video, now);
+        const poseResult = poseTracker.detectForVideo(video, now);
         const face = result.faceLandmarks?.[0];
+        const pose = poseResult.landmarks?.[0];
         if (face && face[152] && face[234] && face[454]) {
           const videoWidth = video.videoWidth || rect.width;
           const videoHeight = video.videoHeight || rect.height;
@@ -134,9 +169,32 @@ export function TrackedNecklaceOverlay({
             mapX(cheekA.x) - mapX(cheekB.x),
             mapY(cheekA.y) - mapY(cheekB.y),
           );
-          const targetX = (mapX(cheekA.x) + mapX(cheekB.x)) / 2;
-          const targetY = mapY(chin.y) + faceWidth * ((topPercent - 34) / 100);
-          const targetWidth = faceWidth * (widthPercent / 100) * 2.2;
+          // Pose landmarks 11/12 are shoulders. Prefer them for a torso-
+          // anchored necklace that stays aligned when the head turns.
+          const shoulderLeft = pose?.[11];
+          const shoulderRight = pose?.[12];
+          const shouldersReliable =
+            shoulderLeft && shoulderRight &&
+            (shoulderLeft.visibility ?? 1) > 0.35 &&
+            (shoulderRight.visibility ?? 1) > 0.35;
+          let targetX: number;
+          let targetY: number;
+          let targetWidth: number;
+          if (shouldersReliable) {
+            const leftX = mapX(shoulderLeft.x);
+            const rightX = mapX(shoulderRight.x);
+            const leftY = mapY(shoulderLeft.y);
+            const rightY = mapY(shoulderRight.y);
+            const shoulderWidth = Math.hypot(leftX - rightX, leftY - rightY);
+            targetX = (leftX + rightX) / 2;
+            targetY = (leftY + rightY) / 2 - shoulderWidth * (0.34 - topPercent / 100);
+            targetWidth = shoulderWidth * (widthPercent / 100) * 1.1;
+          } else {
+            // Fallback for close-up framing where shoulders are not visible.
+            targetX = (mapX(cheekA.x) + mapX(cheekB.x)) / 2;
+            targetY = mapY(chin.y) + faceWidth * ((topPercent - 34) / 100);
+            targetWidth = faceWidth * (widthPercent / 100) * 2.2;
+          }
           const alpha = 0.28;
           smoothedX = smoothedX === null ? targetX : smoothedX + (targetX - smoothedX) * alpha;
           smoothedY = smoothedY === null ? targetY : smoothedY + (targetY - smoothedY) * alpha;
