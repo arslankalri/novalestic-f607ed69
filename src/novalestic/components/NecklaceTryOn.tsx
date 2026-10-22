@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { TrackedNecklaceOverlay } from "./TrackedNecklaceOverlay";
 import { AlertCircle, Camera, RotateCcw, Upload, X } from "lucide-react";
 
 interface NecklaceTryOnProps {
@@ -184,21 +185,12 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
 
 
             {cameraState === "ready" && overlayUrl && (
-              <img
-                src={overlayUrl}
-                alt={`${productName} pendant virtual preview overlay`}
-                draggable={false}
-                className="pointer-events-none absolute left-1/2 select-none object-contain"
-                style={{
-                  top: `${overlayTop}%`,
-                  left: "50%",
-                  width: `${overlayWidth}%`,
-                  height: "auto",
-                  transform: "translateX(-50%)",
-                  maxHeight: "58%",
-                  objectFit: "contain",
-                  zIndex: 2,
-                }}
+              <TrackedNecklaceOverlay
+                videoRef={videoRef}
+                imageUrl={overlayUrl}
+                mirrored={facingMode === "user"}
+                widthPercent={overlayWidth}
+                topPercent={overlayTop}
               />
             )}
             {cameraState === "ready" && !overlayUrl && (
