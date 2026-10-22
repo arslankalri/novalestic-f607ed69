@@ -27,7 +27,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
   const [cameraError, setCameraError] = useState("");
   const [overlayUrl, setOverlayUrl] = useState(tryOnImageUrl ?? "");
   const [localOverlayUrl, setLocalOverlayUrl] = useState("");
-  const [overlayWidth, setOverlayWidth] = useState(30);
+  const [overlayWidth, setOverlayWidth] = useState(22);
   const [pendantOnlyUrl, setPendantOnlyUrl] = useState("");
   const [pendantProcessing, setPendantProcessing] = useState(false);
 
@@ -54,10 +54,10 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
         sourceContext.drawImage(image, 0, 0);
 
         // Jewelry listing photos typically center the pendant near the lower half.
-        const cropWidth = Math.round(source.width * 0.58);
-        const cropHeight = Math.round(source.height * 0.48);
+        const cropWidth = Math.round(source.width * 0.72);
+        const cropHeight = Math.round(source.height * 0.62);
         const cropX = Math.round((source.width - cropWidth) / 2);
-        const cropY = Math.round(source.height * 0.42);
+        const cropY = Math.round(source.height * 0.30);
         const output = document.createElement("canvas");
         output.width = cropWidth;
         output.height = cropHeight;
@@ -133,6 +133,38 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
           if (y + 1 < cropHeight) enqueue(index + cropWidth);
         }
         context.putImageData(frame, 0, 0);
+
+        // Trim transparent margins so the pendant is positioned by its visible
+        // pixels, not by the original photo crop (which may include large gaps).
+        const cleaned = context.getImageData(0, 0, cropWidth, cropHeight);
+        let minX = cropWidth, minY = cropHeight, maxX = -1, maxY = -1;
+        for (let y = 0; y < cropHeight; y++) {
+          for (let x = 0; x < cropWidth; x++) {
+            if (cleaned.data[(y * cropWidth + x) * 4 + 3] > 24) {
+              minX = Math.min(minX, x);
+              minY = Math.min(minY, y);
+              maxX = Math.max(maxX, x);
+              maxY = Math.max(maxY, y);
+            }
+          }
+        }
+        if (maxX >= minX && maxY >= minY) {
+          const padding = Math.max(4, Math.round(Math.max(maxX - minX, maxY - minY) * 0.12));
+          const left = Math.max(0, minX - padding);
+          const top = Math.max(0, minY - padding);
+          const right = Math.min(cropWidth, maxX + padding + 1);
+          const bottom = Math.min(cropHeight, maxY + padding + 1);
+          const trimmed = document.createElement("canvas");
+          trimmed.width = right - left;
+          trimmed.height = bottom - top;
+          const trimmedContext = trimmed.getContext("2d");
+          if (trimmedContext) {
+            trimmedContext.drawImage(output, left, top, trimmed.width, trimmed.height, 0, 0, trimmed.width, trimmed.height);
+            const result = trimmed.toDataURL("image/png");
+            if (!cancelled) setPendantOnlyUrl(result);
+            return;
+          }
+        }
         const result = output.toDataURL("image/png");
         if (!cancelled) setPendantOnlyUrl(result);
       } catch {
@@ -150,7 +182,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
     image.src = productImageUrl;
     return () => { cancelled = true; };
   }, [open, productImageUrl, tryOnImageUrl]);
-  const [overlayTop, setOverlayTop] = useState(48);
+  const [overlayTop, setOverlayTop] = useState(65);
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
 
   useEffect(() => {
@@ -324,7 +356,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
                   </filter>
                 </defs>
                 <path
-                  d="M 18 27 C 23 43, 34 53, 50 61 C 66 53, 77 43, 82 27"
+                  d="M 18 43 C 23 58, 34 68, 50 74 C 66 68, 77 58, 82 43"
                   fill="none"
                   stroke="#1b1710"
                   strokeWidth="1.5"
@@ -333,7 +365,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
                   filter="url(#tryon-chain-shadow)"
                 />
                 <path
-                  d="M 18 27 C 23 43, 34 53, 50 61 C 66 53, 77 43, 82 27"
+                  d="M 18 43 C 23 58, 34 68, 50 74 C 66 68, 77 58, 82 43"
                   fill="none"
                   stroke="url(#tryon-chain-gold)"
                   strokeWidth="0.9"
