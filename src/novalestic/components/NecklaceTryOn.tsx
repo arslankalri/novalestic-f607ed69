@@ -273,6 +273,44 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
               </div>
             )}
 
+            {cameraState === "ready" && (
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-0 h-full w-full"
+                style={{ zIndex: 1 }}
+              >
+                <defs>
+                  <linearGradient id="tryon-chain-gold" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#8f682c" />
+                    <stop offset="24%" stopColor="#f8e7a6" />
+                    <stop offset="50%" stopColor="#fff5cc" />
+                    <stop offset="76%" stopColor="#d3a64e" />
+                    <stop offset="100%" stopColor="#8f682c" />
+                  </linearGradient>
+                  <filter id="tryon-chain-shadow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="0.18" />
+                  </filter>
+                </defs>
+                <path
+                  d="M 18 27 C 23 43, 34 53, 50 61 C 66 53, 77 43, 82 27"
+                  fill="none"
+                  stroke="#1b1710"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  opacity="0.55"
+                  filter="url(#tryon-chain-shadow)"
+                />
+                <path
+                  d="M 18 27 C 23 43, 34 53, 50 61 C 66 53, 77 43, 82 27"
+                  fill="none"
+                  stroke="url(#tryon-chain-gold)"
+                  strokeWidth="0.9"
+                  strokeLinecap="round"
+                />
+              </svg>
+            )}
             {cameraState === "ready" && (overlayUrl || pendantOnlyUrl) && (
               <img
                 src={overlayUrl || pendantOnlyUrl}
