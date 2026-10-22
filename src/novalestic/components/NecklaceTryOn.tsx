@@ -27,9 +27,9 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
   const [cameraError, setCameraError] = useState("");
   const [overlayUrl, setOverlayUrl] = useState(tryOnImageUrl ?? "");
   const [localOverlayUrl, setLocalOverlayUrl] = useState("");
-  const [overlayWidth, setOverlayWidth] = useState(46);
+  const [overlayWidth, setOverlayWidth] = useState(30);
 
-  const [overlayTop, setOverlayTop] = useState(35);
+  const [overlayTop, setOverlayTop] = useState(52);
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
 
   useEffect(() => {
@@ -316,8 +316,8 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
           <button
             type="button"
             onClick={() => {
-              setOverlayWidth(46);
-              setOverlayTop(35);
+              setOverlayWidth(30);
+              setOverlayTop(52);
             }}
             className="mt-5 w-full rounded-full border border-border px-4 py-2.5 text-sm hover:bg-secondary"
           >
