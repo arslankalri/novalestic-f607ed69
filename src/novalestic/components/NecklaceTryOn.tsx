@@ -25,15 +25,15 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [cameraState, setCameraState] = useState<CameraState>("idle");
   const [cameraError, setCameraError] = useState("");
-  const [overlayUrl, setOverlayUrl] = useState(tryOnImageUrl ?? "");
+  const [overlayUrl, setOverlayUrl] = useState(tryOnImageUrl ?? productImageUrl ?? "");
   const [localOverlayUrl, setLocalOverlayUrl] = useState("");
   const [overlayWidth, setOverlayWidth] = useState(46);
   const [overlayTop, setOverlayTop] = useState(43);
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
 
   useEffect(() => {
-    setOverlayUrl(tryOnImageUrl ?? "");
-  }, [tryOnImageUrl]);
+    setOverlayUrl(tryOnImageUrl ?? productImageUrl ?? "");
+  }, [tryOnImageUrl, productImageUrl]);
 
   useEffect(() => {
     if (!open) stopCamera();
@@ -198,7 +198,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
             )}
             {cameraState === "ready" && !overlayUrl && (
               <div className="absolute inset-x-3 bottom-3 rounded-xl bg-black/65 p-3 text-center text-xs text-white backdrop-blur">
-                The product photo is shown beside the preview. Upload a transparent necklace cutout to place the necklace over the camera image.
+                Using the selected product image as an overlay. For a cleaner try-on, use a necklace cutout with a transparent background.
               </div>
             )}
             {productImageUrl && !overlayUrl && (
@@ -269,7 +269,7 @@ export const NecklaceTryOn: React.FC<NecklaceTryOnProps> = ({
               {overlayUrl ? "Choose another image" : "Choose transparent image"}
             </button>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              For this prototype, use a front-facing necklace cutout with a transparent background.
+              The catalog image is used automatically. A front-facing necklace cutout with a transparent background gives the most realistic result.
             </p>
           </div>
 
