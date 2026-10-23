@@ -370,6 +370,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({ productId 
       </div>
       {product.category === "necklaces" && (
         <NecklaceTryOn
+          key={product.id}
           productName={product.title}
           productImageUrl={product.image}
           open={tryOnOpen}
