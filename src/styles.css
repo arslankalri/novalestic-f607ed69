@@ -179,6 +179,9 @@
   --emerald: oklch(0.42 0.075 158);
   --emerald-hover: oklch(0.36 0.07 158);
   --emerald-foreground: oklch(0.985 0.005 85);
+  --studio: oklch(0.2 0.002 75);
+  --studio-surface: oklch(0.25 0.002 75);
+  --studio-foreground: oklch(0.985 0.005 85);
   --shadow-soft:
     0 1px 2px oklch(0.22 0.006 75 / 0.04), 0 12px 32px -12px oklch(0.22 0.006 75 / 0.12);
   --shadow-lift:
@@ -191,6 +194,9 @@
   --color-emerald: var(--emerald);
   --color-emerald-hover: var(--emerald-hover);
   --color-emerald-foreground: var(--emerald-foreground);
+  --color-studio: var(--studio);
+  --color-studio-surface: var(--studio-surface);
+  --color-studio-foreground: var(--studio-foreground);
   --shadow-soft: var(--shadow-soft);
   --shadow-lift: var(--shadow-lift);
 }
@@ -210,6 +216,17 @@
   padding-inline: 1.5rem;
   @media (width >= 48rem) {
     padding-inline: 2.5rem;
+  }
+}
+
+.try-on-stage {
+  width: min(100%, 46dvh);
+  aspect-ratio: 3 / 4;
+}
+
+@media (width >= 48rem) {
+  .try-on-stage {
+    width: min(100%, 62dvh);
   }
 }
 

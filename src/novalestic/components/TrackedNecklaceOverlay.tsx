@@ -8,12 +8,12 @@ type Props = {
   mirrored: boolean;
   widthPercent: number;
   topPercent: number;
+  onTrackingChange: (active: boolean) => void;
 };
 
 /**
  * Browser-only 2D necklace preview using face geometry and shoulder fallback.
- * The product asset is flipped vertically at draw time so the pendant hangs
- * below the chain anchor. This is not true 3D rendering.
+ * Preserves the selected cutout's orientation and proportions. This is not 3D rendering.
  */
 export function TrackedNecklaceOverlay({
   videoRef,
@@ -21,6 +21,7 @@ export function TrackedNecklaceOverlay({
   mirrored,
   widthPercent,
   topPercent,
+  onTrackingChange,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
@@ -142,15 +143,13 @@ export function TrackedNecklaceOverlay({
       ctx.save();
       ctx.translate(transform.x, transform.y);
       ctx.rotate(transform.rotation);
-      // The current uploaded necklace asset has its pendant/chain orientation inverted.
-      // Flip the image vertically around its center so the pendant hangs downward.
-      ctx.scale(1, -1);
+      const height = transform.width * asset.naturalHeight / asset.naturalWidth;
       ctx.drawImage(
         asset,
         -transform.width / 2,
-        -transform.height / 2,
+        -height / 2,
         transform.width,
-        transform.height,
+        height,
       );
       ctx.restore();
     };
@@ -179,8 +178,16 @@ export function TrackedNecklaceOverlay({
       ) {
         lastVideoTimeRef.current = video.currentTime;
         const timestamp = performance.now();
-        const faceResult = faceTracker.detectForVideo(video, timestamp);
-        const poseResult = poseTracker.detectForVideo(video, timestamp);
+        let faceResult;
+        let poseResult;
+        try {
+          faceResult = faceTracker.detectForVideo(video, timestamp);
+          poseResult = poseTracker.detectForVideo(video, timestamp);
+        } catch {
+          onTrackingChange(false);
+          setTrackingStatus("error");
+          return;
+        }
         const face = faceResult.faceLandmarks?.[0];
         const pose = poseResult.landmarks?.[0];
         const transform = calculateNecklaceTransform(
@@ -198,26 +205,28 @@ export function TrackedNecklaceOverlay({
         );
 
         if (transform) {
-          const smoothed = smoothTransform(previousTransformRef.current, transform, 0.32);
+          // Landmark order reverses with mirroring; never rotate an upright asset upside down.
+          const rotation = Math.atan(Math.tan(transform.rotation));
+          const smoothed = smoothTransform(previousTransformRef.current, { ...transform, rotation }, 0.32);
           previousTransformRef.current = smoothed;
           lostFramesRef.current = 0;
-          const asset = imageRef.current;
-          if (asset && asset.naturalWidth > 0) drawNecklace(asset, smoothed);
         } else {
           lostFramesRef.current += 1;
           if (lostFramesRef.current > 8) {
             previousTransformRef.current = null;
-          } else {
-            const last = previousTransformRef.current;
-            const asset = imageRef.current;
-            if (last && asset && asset.naturalWidth > 0) {
-              ctx.save();
-              ctx.globalAlpha = Math.max(0.15, 1 - lostFramesRef.current / 10);
-              drawNecklace(asset, last);
-              ctx.restore();
-            }
           }
         }
+      }
+      // Redraw cached geometry even between camera frames; otherwise the image flickers away.
+      const last = previousTransformRef.current;
+      const asset = imageRef.current;
+      const active = Boolean(last && asset && asset.naturalWidth > 0);
+      onTrackingChange(active);
+      if (last && asset && asset.naturalWidth > 0) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.15, 1 - lostFramesRef.current / 10);
+        drawNecklace(asset, last);
+        ctx.restore();
       }
       rafRef.current = requestAnimationFrame(render);
     };
@@ -225,13 +234,14 @@ export function TrackedNecklaceOverlay({
     rafRef.current = requestAnimationFrame(render);
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      onTrackingChange(false);
     };
-  }, [trackingStatus, videoRef, mirrored, widthPercent, topPercent]);
+  }, [trackingStatus, videoRef, mirrored, widthPercent, topPercent, onTrackingChange]);
 
   if (trackingStatus === "error") {
     return (
-      <div className="absolute inset-x-3 bottom-3 z-[3] rounded-xl bg-black/70 p-3 text-center text-xs text-white">
-        Automatic tracking could not load. Check your internet connection and reload the try-on.
+      <div className="absolute inset-x-3 bottom-3 z-[3] rounded-md bg-studio/90 p-3 text-center text-xs text-studio-foreground">
+        Automatic tracking is unavailable. The necklace remains visible with manual placement.
       </div>
     );
   }
@@ -244,7 +254,7 @@ export function TrackedNecklaceOverlay({
         className="pointer-events-none absolute inset-0 z-[2] h-full w-full"
       />
       {trackingStatus === "loading" && (
-        <div className="absolute inset-x-3 bottom-3 z-[3] rounded-xl bg-black/70 p-2 text-center text-xs text-white">
+        <div className="absolute inset-x-3 bottom-3 z-[3] rounded-md bg-studio/90 p-2 text-center text-xs text-studio-foreground">
           Loading automatic necklace tracking…
         </div>
       )}
