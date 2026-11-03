@@ -22,27 +22,37 @@ const policies: Record<PolicyKind, PolicyContent> = {
     title: "Privacy Notice",
     eyebrow: "Your information",
     intro:
-      "This notice describes the information used by the current Novalestic catalogue and enquiry website. It reflects the features currently implemented, not features that may be added later.",
+      "This notice explains what the Novalestic website remembers about your visit and what happens to anything you send us. It describes the site exactly as it works today.",
     sections: [
       {
-        title: "Information used by this website",
+        title: "What this website remembers",
         paragraphs: [
-          "The shopping bag is saved in your browser so your selection can remain available on that device. The public storefront does not ask visitors to create an account.",
-          "When you contact the business through WhatsApp or email, the details you send are handled by the relevant service and the Novalestic account you contact. Please avoid sending payment card details or other sensitive information through an enquiry message.",
-          "The storefront does not accept online payments or automatically create orders. Product enquiries are handled directly by the business. Before launch, the business should confirm its legal identity, privacy contact and any additional notices required for its markets.",
+          "We keep a private, random visitor ID in your browser. It is not your name and is not linked to any social media account. It exists so your shopping bag and the pieces you save come back the next time you open the site on that device.",
+        ],
+        bullets: [
+          "Your shopping bag is stored in your browser.",
+          "Pieces you save with the heart button are stored against your visitor ID.",
+          "Pieces you view, save, add to your bag, or ask about on WhatsApp are recorded against that ID so the shop can see which pieces people are interested in.",
+          "If you give us your name and phone number to save your details, they are stored against that visitor ID.",
+        ],
+      },
+      {
+        title: "What we do with it",
+        paragraphs: [
+          "This information is used inside Novalestic only, to run the shop and answer enquiries. It is not sold and not shared with advertisers. We never ask for payment card details on this website, and no card payment is taken here.",
+          "If you contact us on WhatsApp or email, please avoid sending sensitive information such as card or bank account details in that message.",
         ],
       },
       {
         title: "WhatsApp and email",
         paragraphs: [
-          "When you select an enquiry link, the website opens WhatsApp or your email application. Information you send through those services is handled by the relevant service and the account you contact, under their own terms and privacy practices. The website does not turn a WhatsApp message into an online order.",
+          "When you tap an enquiry link, the website opens WhatsApp or your email application. Anything you send there is handled by that service and by the Novalestic account you contact, under their own terms. A WhatsApp message is an enquiry, not an online order.",
         ],
       },
       {
-        title: "Accounts, payments and contact",
+        title: "Your choices",
         paragraphs: [
-          "The public storefront currently does not provide customer account registration or online card checkout. Please contact Novalestic through the contact options shown on this website for privacy questions or requests about information you have sent directly to the business.",
-          "Before launch, the business should confirm its legal identity, responsible privacy contact, applicable retention periods for business records and any additional legal notices required for its markets.",
+          "You can clear your bag and saved pieces at any time from the site, or by clearing your browser storage. To ask us to remove the interest history linked to your visitor ID, or for any other privacy question, message us on WhatsApp or email using the details on the contact page and we will handle it.",
         ],
       },
     ],
@@ -51,44 +61,54 @@ const policies: Record<PolicyKind, PolicyContent> = {
     title: "Shipping & Delivery",
     eyebrow: "Delivery arrangements",
     intro:
-      "Novalestic currently handles product enquiries directly. This website does not calculate shipping charges, promise a delivery date or collect payment for delivery at checkout.",
+      "Novalestic delivers across Pakistan. Delivery is arranged for each order individually rather than calculated automatically at checkout.",
     sections: [
       {
-        title: "Before an order is accepted",
+        title: "Delivery across Pakistan",
         paragraphs: [
-          "Our team must confirm that the item is available and can be delivered to your destination. Delivery availability, the shipping provider, charges, the estimated dispatch and delivery timing, and any tracking information will be confirmed with you before an order is accepted.",
-          "Please do not assume that a delivery fee or estimated arrival date is final until it has been confirmed in writing by the team for your specific order.",
+          "We deliver anywhere in Pakistan. The courier charge for your city, the expected dispatch and arrival time, and any tracking details are confirmed for your specific order before it is accepted, so please treat the price shown on a piece as the item price on its own.",
+          "Payment can be made by bank or mobile transfer, or cash on delivery where the courier supports your area. We confirm which option applies to you before dispatch.",
         ],
       },
       {
-        title: "International delivery and additional charges",
+        title: "Collecting in person",
         paragraphs: [
-          "International destinations, customs duties, import taxes and other destination charges have not been standardized on this website. Ask the team to confirm whether delivery to your location is supported and which additional charges may apply before committing to an order.",
+          "You can collect from the shop at the address shown on the contact page. Please message us first so we can confirm the piece is available and ready for you.",
+        ],
+      },
+      {
+        title: "Outside Pakistan",
+        paragraphs: [
+          "This website does not currently promise international delivery. If you are outside Pakistan, message us and we will tell you honestly whether we can reach your location and what the charges and customs arrangements would be before you commit to anything.",
         ],
       },
     ],
   },
   returns: {
     title: "Returns & Exchanges",
-    eyebrow: "Please confirm before ordering",
+    eyebrow: "Within 7 days of delivery",
     intro:
-      "A complete, fixed return, exchange and refund policy has not yet been supplied for publication on this website. We will not invent a return window or promise a refund process that has not been confirmed by the business.",
+      "Returns and exchanges are accepted within 7 days of delivery, on the terms below. Tell us before that window closes and we will guide you through it.",
     sections: [
       {
-        title: "Before you confirm an order",
-        paragraphs: [
-          "Please ask the team for the written return, exchange, resizing and refund terms that apply to your item before accepting the order or making a payment. This is especially important for resized, customized or made-to-order pieces.",
-        ],
+        title: "What we accept",
         bullets: [
-          "Which items are eligible for return, exchange or resizing.",
-          "Any time limits, item-condition requirements and documentation needed.",
-          "How return shipping, inspection, refunds and exchanges are handled.",
+          "The piece must be unworn, undamaged and in its original condition and packaging.",
+          "Return shipping to the shop is arranged and paid by the customer, unless the piece arrived damaged or not as described.",
+          "Once the piece reaches us and has been checked, we refund to the same bank or mobile account you paid from, or exchange it for another piece of equal value.",
+          "A different ring size is handled as an exchange where the piece allows it.",
+        ],
+      },
+      {
+        title: "What we cannot accept",
+        paragraphs: [
+          "Pieces that have been resized or engraved for you, or that show wear, damage or tampering, cannot be returned unless they are faulty.",
         ],
       },
       {
         title: "Your applicable rights",
         paragraphs: [
-          "Nothing on this page is intended to remove consumer rights that cannot lawfully be excluded. The business should publish a complete policy reviewed for the laws applicable to the markets in which it sells before accepting online orders.",
+          "Nothing on this page is intended to limit consumer rights that cannot lawfully be excluded. If anything here is unclear for your situation, ask us before you order.",
         ],
       },
     ],
@@ -97,31 +117,31 @@ const policies: Record<PolicyKind, PolicyContent> = {
     title: "Website & Enquiry Terms",
     eyebrow: "How this store works",
     intro:
-      "The public Novalestic website is currently a product catalogue and enquiry service, not a completed online checkout system.",
+      "The Novalestic website is a catalogue and enquiry service. It shows you pieces and prices, and connects you to our team; it does not take payment or confirm an order on its own.",
     sections: [
       {
         title: "Enquiries are not orders",
         paragraphs: [
-          "Adding a piece to the shopping bag saves a selection in your browser. Sending an enquiry opens WhatsApp with a message for the team. Neither action creates a confirmed order or takes payment.",
-          "An order should only be treated as accepted after the team confirms the specific item's availability, final price, materials and specifications, delivery arrangements and payment method, and communicates acceptance to you.",
+          "Adding a piece to your bag saves a selection in your browser. Sending an enquiry opens WhatsApp with a message for the team. Neither action creates a confirmed order or takes payment.",
+          "An order is treated as accepted only after the team confirms the piece, the final price, and the delivery or collection arrangement with you.",
         ],
       },
       {
-        title: "Product details and pricing",
+        title: "Payment",
         paragraphs: [
-          "A price shown on a product card is a listed PKR price and should still be confirmed with the team before an order is accepted. Items marked Price on enquiry do not have a confirmed public price. Product photos and descriptions are provided to help identify a piece; metal purity, gemstone origin, certification, availability and other specifications should be relied on only when confirmed for that item in writing.",
+          "We accept bank or mobile transfer, and cash on delivery where the courier supports your area. This website never collects card details and no card checkout is offered. Please do not send card or account details through the website or an unverified message.",
         ],
       },
       {
-        title: "Payment and delivery",
+        title: "Pieces and prices",
         paragraphs: [
-          "The site does not currently collect online payments or calculate delivery charges. The team will confirm the applicable payment and delivery arrangements before accepting an order. Do not send payment details through the website or through an unverified message.",
+          "The price shown is the listed PKR price for that piece and is confirmed by the team before an order is accepted. Pieces marked Price on enquiry do not have a published price. Photos and descriptions describe the actual piece listed; if you would like metal purity or a stone detail confirmed in writing, ask us and we will.",
         ],
       },
       {
-        title: "Terms before launch",
+        title: "Finished pieces only",
         paragraphs: [
-          "These provisional website notes do not replace complete business terms. The business should confirm its legal identity, governing law, cancellation rules, warranties, returns, delivery responsibilities and dispute contact before enabling online sales.",
+          "Novalestic sells finished pieces. We do not currently take bespoke commissions or made-to-order work, so please choose from what is listed and ask us about anything you would like to see more of.",
         ],
       },
     ],
@@ -165,7 +185,7 @@ export const PolicyView: React.FC<PolicyViewProps> = ({ kind }) => {
           <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
             {policy.intro}
           </p>
-          <p className="mt-4 text-xs text-muted-foreground">Last reviewed: 20 October 2026</p>
+          <p className="mt-4 text-xs text-muted-foreground">Last reviewed: 2 November 2026</p>
         </header>
 
         <div className="space-y-10">

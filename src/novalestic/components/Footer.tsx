@@ -75,8 +75,9 @@ export const Footer: React.FC = () => {
           <div className="lg:col-span-3">
             <h2 className="eyebrow font-sans text-muted-foreground mb-5">Before you enquire</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Current prices, product details and availability are confirmed by our team. Shipping
-              and payment arrangements are discussed directly before an order is placed.
+              Current prices, product details and availability are confirmed by our team. Delivery
+              across Pakistan, and payment by bank transfer or cash on delivery, are arranged with
+              you before an order is placed.
             </p>
           </div>
         </div>
