@@ -12,8 +12,7 @@
 <!-- LOVABLE:END -->
 
 - The app is Novalestic Jewellers, a public jewellery storefront implemented in `src/novalestic/`. Its views are selected by `ShopContext`; prices are in PKR and the cart is browser-local.
-- The legacy Supabase-backed admin portal and custom catalogue database are being retired. There is currently no `/admin` route or configured product backend. The storefront product loader intentionally returns an empty collection while the Laravel backend is planned.
-- Do not recreate the old admin schema or Google-login flow as part of routine changes. The user plans to build the admin/backend in Laravel and choose the authentication integration separately.
+- Storefront policy copy in `PolicyView.tsx` states only business facts the owner has confirmed; where a fact is unconfirmed the wording stays honest ("confirmed for your order") instead of inventing a number or promise. Why: those pages are customer-facing terms.
 
 - Admin access: `/admin` is client-only, signs in with Google via Lovable Cloud, and checks the `admin` role through `has_role`; roles live only in `user_roles`, granted to the owner email by a signup trigger. Why: keeps privileges server-verified and out of user-editable data.
 - Catalogue and shop contact details live in Lovable Cloud (`products`, single-row `site_settings`) and are edited from `/admin`; the storefront reads them through `src/novalestic/data/publishedProducts.ts`. Product photos are in a private bucket served via long-lived signed URLs because public buckets are blocked.

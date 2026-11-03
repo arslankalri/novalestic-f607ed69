@@ -138,7 +138,7 @@ export const HomeView: React.FC = () => {
         {[
           { icon: Gem, title: "Carefully selected", text: "Every piece is chosen for its quality, finish and lasting beauty." },
           { icon: ShieldCheck, title: "Honest guidance", text: "Ask us anything about metals, stones and sizing before you buy." },
-          { icon: Truck, title: "Delivered with care", text: "Pick up in Wah Cantt or have your jewellery safely delivered." },
+          { icon: Truck, title: "Delivered across Pakistan", text: "We ship anywhere in Pakistan, or collect your piece from the shop in Wah Cantt." },
         ].map(({ icon: Icon, title, text }) => (
           <div key={title} className="text-center sm:text-left">
             <Icon className="w-6 h-6 text-champagne mx-auto sm:mx-0" aria-hidden="true" />
@@ -166,7 +166,7 @@ export const HomeView: React.FC = () => {
         <div className="rounded-[2rem] bg-emerald text-emerald-foreground px-6 py-14 sm:px-14 text-center">
           <h2 className="font-serif-luxury text-3xl sm:text-5xl">Looking for something special?</h2>
           <p className="mt-4 text-emerald-foreground/80 max-w-lg mx-auto">
-            Tell us what you have in mind and we'll help you find it — or have it made.
+            Tell us what you're looking for and we'll help you find the right piece from our collection.
           </p>
           <a
             href={`https://wa.me/${settings.whatsapp_number}`}
