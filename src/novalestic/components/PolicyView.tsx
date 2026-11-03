@@ -6,7 +6,7 @@ type PolicyKind = "privacy" | "shipping" | "returns" | "terms";
 
 interface PolicySection {
   title: string;
-  paragraphs: string[];
+  paragraphs?: string[];
   bullets?: string[];
 }
 
@@ -201,7 +201,7 @@ export const PolicyView: React.FC<PolicyViewProps> = ({ kind }) => {
                 {section.title}
               </h2>
               <div className="mt-4 space-y-4 text-sm leading-7 text-muted-foreground sm:text-base">
-                {section.paragraphs.map((paragraph) => (
+                {(section.paragraphs ?? []).map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
                 {section.bullets && (
